@@ -1,0 +1,9 @@
+## Day 1 — 2026-12-16
+**Hours worked:** 2hr
+**Shipped today:** Spent the day getting the foundation ready. I checked my setup first (Node 22.19.0, npm 11.6.0, Git) and then created the VALENCE project with create-next-app, using the App Router, TypeScript in strict mode, Tailwind, a src/ directory, ESLint and Turbopack. I ran the dev server and confirmed it loads at localhost:3000, then cleaned out the starter template by deleting the unused CSS and SVG assets and keeping only the core application files. I opened tsconfig.json to confirm "strict": true and ran npx tsc --noEmit, which passed. After that I installed Vitest 5.1.2 and Vite 8.4.4, bumped @types/node to 22.20.8 to fix a conflict, and got ESLint passing with npx eslint . once I downgraded it. I finished by sketching where the pages, components, cost engine, pricing catalog, model tiers, API routes, database code and tests will live.
+
+**Learned:** How the App Router is laid out, what strict mode actually enforces, and how npm peer dependencies can block an install. I also learned that Vitest has its own config, so a Next.js project doesn't need a separate vite.config.ts.
+
+**Stuck on:** Two dependency problems ate a good chunk of the day. The first Vitest install failed because my @types/node version didn't match what it expected. Then ESLint 10 clashed with the peer requirements of the Next.js ESLint plugin, so I went back to ESLint 9.x. Both are fixed now.
+
+**Tomorrow:** Finish the Vitest config and get one test running. Then set up the folder structure, write the TypeScript interfaces and Zod schemas, and start the pure cost engine with a tested baseline cost calculation.
