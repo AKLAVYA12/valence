@@ -14,10 +14,10 @@
 
 **Hours worked:** [fill in the real number]
 
-**Shipped today:** Started by finishing the items I carried over from yesterday. I set up GitHub Actions CI so that lint, type-check and the tests run on every push to main. I deployed the first version of the app to Vercel, and it is live at [paste your Vercel URL]. I built the first version of the VALENCE landing page. After that I began the TypeScript cost engine, [write one line on what exists so far, for example the types or the baseline cost function]. I also kept up my customer outreach and [say how many people you have contacted or spoken to].
+**Shipped today:** Picked up the infrastructure work I had carried over from yesterday. I set up a GitHub Actions workflow that runs ESLint, the TypeScript type-check and the Vitest tests on every push. The first run failed with a TypeScript error in src/app/layout.tsx, because the LayoutProps<"/"> type wasn't available in CI, so I replaced it with React.ReactNode, pushed again and confirmed that all checks pass on GitHub. After that I connected the repository to Vercel and deployed VALENCE to production successfully. The live app is at https://valence-i3itc4ns3-aklavya12.vercel.app.
 
-**Learned:** [one or two honest sentences, for example something about GitHub Actions or Vercel that you didn't know yesterday]
+**Learned:** How GitHub Actions can check code quality automatically on every push, and how to deploy a Next.js app through Vercel and link each deployment to GitHub. I also learned how to track down a TypeScript error that showed up in CI but not on my own machine.
 
-**Stuck on:** [anything that slowed you down, or "Nothing major today" if that's true]
+**Stuck on:** The LayoutProps error in the very first CI run held things up for a while. I fixed it, reran CI, and it went green.
 
-**Tomorrow:** Build the multi-line workload form with state that survives a page reload, then the plain-English intake route with Zod validation, a review screen and a manual fallback. Keep going with customer outreach.
+**Tomorrow:** Build the landing page and settle on the product's visual identity, then start the multi-workload form. After that, add Zod validation, localStorage persistence and the plain-English AI intake, and keep going with customer outreach.
