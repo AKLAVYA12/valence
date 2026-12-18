@@ -19,6 +19,7 @@ type Workload = {
 type WorkloadFormProps = {
   extractedWorkload: Workload | null;
   inferredFields: string[];
+  onWorkloadsSubmit: (workloads: Workload[]) => void;
 };
 
 const initialWorkload: Workload = {
@@ -33,9 +34,10 @@ const initialWorkload: Workload = {
   batchEligiblePercentage: 0,
 };
 
-export default function WorkloadForm({
+  export default function WorkloadForm({
     extractedWorkload,
     inferredFields,
+    onWorkloadsSubmit,
   }: WorkloadFormProps) {
   const [workloads, setWorkloads] = useState<Workload[]>([
     { ...initialWorkload },
@@ -150,7 +152,7 @@ export default function WorkloadForm({
     setErrors([]);
     setSuccess("All workloads are valid!");
 
-    console.log("Validated workloads:", result.data);
+    onWorkloadsSubmit(result.data);
   }
 
   return (
