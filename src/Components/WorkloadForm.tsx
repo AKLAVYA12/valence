@@ -16,6 +16,11 @@ type Workload = {
   batchEligiblePercentage: number;
 };
 
+type WorkloadFormProps = {
+  extractedWorkload: Workload | null;
+  inferredFields: string[];
+};
+
 const initialWorkload: Workload = {
   provider: "OpenAI",
   model: "",
@@ -28,7 +33,10 @@ const initialWorkload: Workload = {
   batchEligiblePercentage: 0,
 };
 
-export default function WorkloadForm() {
+export default function WorkloadForm({
+    extractedWorkload,
+    inferredFields,
+  }: WorkloadFormProps) {
   const [workloads, setWorkloads] = useState<Workload[]>([
     { ...initialWorkload },
   ]);
@@ -90,6 +98,17 @@ export default function WorkloadForm() {
   }
   setIsLoaded(true);
   },[]);
+
+  useEffect(() => {
+  if (!extractedWorkload) return;
+
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  setWorkloads((currentWorkloads) => {
+    const updatedWorkloads = [...currentWorkloads];
+    updatedWorkloads[0] = { ...extractedWorkload };
+    return updatedWorkloads;
+  });
+  }, [extractedWorkload]);
 
   function addWorkload() {
     setWorkloads((prev) => [...prev, { ...initialWorkload }]);
