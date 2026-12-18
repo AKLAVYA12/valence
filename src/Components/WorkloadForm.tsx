@@ -81,7 +81,7 @@ export default function WorkloadForm() {
 
       if (Array.isArray(parsedWorkloads)) {
         // We need to restore data loaded from LocalStorage.
-       // eslint-disable-next-line react-hooks/set-state-in-effect (i used this to disable lint error)
+       // eslint-disable-next-line react-hooks/set-state-in-effect
         setWorkloads(parsedWorkloads as Workload[]);
       }
     } catch (error) {
