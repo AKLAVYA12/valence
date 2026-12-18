@@ -39,3 +39,17 @@ The Rolldown fix caused a new problem that I only found after deploying. I had i
 **Stuck on:** Vitest first failed because Rolldown's platform-specific native binding was missing. My fix for that then broke the Vercel build, because the Windows-only package was installed as a regular dependency. I also lost some time to React Hooks ESLint warnings and an invalid suppression directive. All of these are resolved.
 
 **Tomorrow:** Start the plain-English AI intake: let users describe their workload in their own words, send it to the OpenAI SDK from a server-side route, validate the structured output with Zod, and fall back to the manual form if anything fails. Also validate the data restored from localStorage with Zod, and keep building the deterministic cost calculation engine.
+
+## Day 4 — 2026-12-19
+
+**Hours worked:** 4
+
+**Shipped today:** Today I built the plain-English AI intake and connected it to the manual form. I used the OpenAI SDK with Groq as the API provider, so users can describe their workload in their own words and not fill in every field by hand. The work is in a server-side route at src/app/api/extract-workload/route.ts. It checks the incoming description, asks the model for structured JSON, and validates the extracted workload against the Zod schema I wrote earlier. The response contains the extracted workload plus information about which fields were inferred. The AI only extracts information, and the cost calculations will stay deterministic and separate.
+
+I then connected the extraction component to WorkloadForm.tsx. When extraction succeeds, the form fills itself with the extracted values, so the user can review and edit them without copying anything over. I also fixed an authentication error caused by a wrongly named environment variable, switched the app to GROQ_API_KEY, and confirmed that the endpoint returns responses and the values land in the form.
+
+**Learned:** How to use the OpenAI SDK with a compatible provider, how to make server-side API requests in the Next.js App Router, and how to process structured JSON from an LLM. I also learned how to pass a child component's result up to parent state and use it to populate an existing form. The most important lesson was keeping AI extraction apart from the business logic: the AI can interpret what a user writes, but it should never invent prices or calculate savings.
+
+**Stuck on:** The first API calls failed with an authentication error because the environment variable name and the API key setup didn't match. I corrected the configuration and the extraction flow now works. I also hit TypeScript and ESLint problems around `any` types and React state updates inside effects. I'm still cleaning those up, and I haven't run the final checks since my latest code changes.
+
+**Tomorrow:** Start the deterministic pricing engine: a structured pricing catalogue for the supported models, baseline monthly cost from input and output token volumes, and then the optimisation calculations for model alternatives, caching and batch processing, all explainable and separate from the AI extraction. I also want to validate data restored from localStorage with Zod and add more automated tests.
