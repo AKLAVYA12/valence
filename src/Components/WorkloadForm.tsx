@@ -1,7 +1,8 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState,useEffect } from "react";
+import { workloadsSchema } from "@/lib/workloadSchema";
 
 type Workload = {
   provider: string;
@@ -32,6 +33,9 @@ export default function WorkloadForm() {
     { ...initialWorkload },
   ]);
 
+  const [errors, setErrors] = useState<string[]>([]);
+  const [success, setSuccess] = useState("");
+  const [isLoaded,setIsLoaded] = useState(false);
   function handleChange(
     index: number,
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
@@ -55,10 +59,42 @@ export default function WorkloadForm() {
           : workload
       )
     );
+
+    setErrors([]);
+    setSuccess("");
   }
+  useEffect(() => {
+    if (isLoaded) {
+      localStorage.setItem(
+        "valence-workloads",
+        JSON.stringify(workloads)
+      );
+    }
+  }, [workloads, isLoaded]);
+
+  useEffect(()=>{
+     const savedWorkloads = localStorage.getItem("valence-workloads");
+
+  if (savedWorkloads) {
+    try {
+      const parsedWorkloads = JSON.parse(savedWorkloads);
+
+      if (Array.isArray(parsedWorkloads)) {
+        // We need to restore data loaded from LocalStorage.
+       // eslint-disable-next-line react-hooks/set-state-in-effect (i used this to disable lint error)
+        setWorkloads(parsedWorkloads as Workload[]);
+      }
+    } catch (error) {
+      console.log("Error loading workloads:", error);
+    }
+  }
+  setIsLoaded(true);
+  },[]);
 
   function addWorkload() {
     setWorkloads((prev) => [...prev, { ...initialWorkload }]);
+    setErrors([]);
+    setSuccess("");
   }
 
   function removeWorkload(index: number) {
@@ -67,11 +103,35 @@ export default function WorkloadForm() {
     setWorkloads((prev) =>
       prev.filter((_, i) => i !== index)
     );
+
+    setErrors([]);
+    setSuccess("");
+  }
+
+  function ClearAll() {
+     localStorage.removeItem("valence-workloads");
+     setWorkloads([initialWorkload]);
   }
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    console.log("All workloads:", workloads);
+
+    const result = workloadsSchema.safeParse(workloads);
+
+    if (!result.success) {
+      const errorMessages = result.error.issues.map(
+        (issue) => issue.message
+      );
+
+      setErrors(errorMessages);
+      setSuccess("");
+      return;
+    }
+
+    setErrors([]);
+    setSuccess("All workloads are valid!");
+
+    console.log("Validated workloads:", result.data);
   }
 
   return (
@@ -211,6 +271,20 @@ export default function WorkloadForm() {
       <button type="submit">
         Submit All Workloads
       </button>
+      <button type="button" onClick={ClearAll}>Clear all</button>
+
+      {errors.length > 0 && (
+        <div>
+          <h3>Please fix these errors:</h3>
+          <ul>
+            {errors.map((error, index) => (
+              <li key={index}>{error}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {success && <p>{success}</p>}
     </form>
   );
 }
