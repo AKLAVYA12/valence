@@ -1,4 +1,4 @@
-type SupabaseConfig = { url: string; serviceKey: string };
+type SupabaseConfig = { url: string; apiKey: string; usesSecretApiKey: boolean };
 
 export type PublicReportData = {
   workloads: unknown[];
@@ -7,9 +7,16 @@ export type PublicReportData = {
 
 function getConfig(): SupabaseConfig | null {
   const url = process.env.SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !serviceKey) return null;
-  return { url: url.replace(/\/$/, ""), serviceKey };
+  // New Supabase secret keys are recommended. The old service-role JWT remains
+  // supported while existing projects migrate.
+  const apiKey =
+    process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !apiKey) return null;
+  return {
+    url: url.replace(/\/$/, ""),
+    apiKey,
+    usesSecretApiKey: apiKey.startsWith("sb_secret_"),
+  };
 }
 
 export function isSupabaseConfigured() {
@@ -23,8 +30,12 @@ async function databaseRequest(path: string, init: RequestInit = {}) {
   const response = await fetch(`${config.url}/rest/v1/${path}`, {
     ...init,
     headers: {
-      apikey: config.serviceKey,
-      Authorization: `Bearer ${config.serviceKey}`,
+      apikey: config.apiKey,
+      // New sb_secret_ keys are API keys, not JWTs. Supabase rejects them
+      // in the Authorization header, so only send them as `apikey`.
+      ...(config.usesSecretApiKey
+        ? {}
+        : { Authorization: `Bearer ${config.apiKey}` }),
       "Content-Type": "application/json",
       ...init.headers,
     },

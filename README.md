@@ -21,7 +21,7 @@ Copy `.env.example` to `.env.local` and set values on the server only:
 |---|---|
 | `GROQ_API_KEY` | Server-side workload extraction. Never expose this in a `NEXT_PUBLIC_` variable. |
 | `SUPABASE_URL` | Supabase project URL. |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server-only PostgREST access for reports, leads, rate limits, and daily budget accounting. |
+| `SUPABASE_SECRET_KEY` | Server-only Supabase secret API key for reports, leads, rate limits, and daily budget accounting. A legacy `SUPABASE_SERVICE_ROLE_KEY` JWT is also accepted for existing setups. |
 | `RATE_LIMIT_HASH_SALT` | Random secret used to hash client IPs before storing rate-limit keys. |
 | `RESEND_API_KEY` | Optional Resend transactional email API key. |
 | `RESEND_FROM_EMAIL` | Verified sender address used by Resend. |
