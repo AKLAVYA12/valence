@@ -4,7 +4,7 @@ VALENCE is an LLM cost optimizer for engineers and founders who want to understa
 
 ## Screenshots and demo
 
-Screenshots and a demo video still need to be captured from a configured deployment before submission. Do not use mock results as product evidence.
+The last deployment URL recorded for this project is [https://valence-green.vercel.app](https://valence-green.vercel.app); check that it is reachable when submitting. Three real product screenshots, a demo video link, and mobile Lighthouse results still need to be captured from the live deployment. Do not use mock results as product evidence.
 
 ## Quick start
 
@@ -14,6 +14,12 @@ npm run dev
 ```
 
 Open `http://localhost:3000`. The manual calculator works without external credentials. AI extraction, saved reports, share links, database rate limits, daily AI budget limits, lead storage, and transactional emails require the server configuration below.
+
+## Beginner project guide
+
+[`PROJECT_GUIDE.md`](PROJECT_GUIDE.md) explains the project from the first user action through the browser, API routes, validation, calculation modules, Supabase, tests, and deployment. Downloadable Word and PDF copies are included in the repository root as `VALENCE_PROJECT_GUIDE.docx` and `VALENCE_PROJECT_GUIDE.pdf`.
+
+The assignment's 14 root Markdown records are present: `README.md`, `ARCHITECTURE.md`, `DEVLOG.md`, `BUILD_LOG.md`, `RETRO.md`, `TESTS.md`, `PRICING_SOURCES.md`, `MODEL_TIERS.md`, `PROMPTS.md`, `GTM.md`, `UNIT_ECONOMICS.md`, `CUSTOMER_CONVERSATIONS.md`, `LANDING_COPY.md`, and `METRICS.md`. File presence does not mean all personal submission evidence is complete; see the notes above and the student-owned sections in the logs.
 
 Copy `.env.example` to `.env.local` and set values on the server only:
 
@@ -48,7 +54,7 @@ npm run build
 
 ## Deployment
 
-The app is built for Vercel or another Node.js host. Add environment variables in the host's server settings, run the SQL schema, and deploy. The deployed URL and required mobile Lighthouse screenshots still need to be recorded before submission.
+The app is built for Vercel or another Node.js host. Add environment variables in the host's server settings, run the SQL schema, and deploy. The last recorded production URL is [https://valence-green.vercel.app](https://valence-green.vercel.app). Reachability and the required mobile Lighthouse scores still need a fresh submission-time check.
 
 ## Current status
 

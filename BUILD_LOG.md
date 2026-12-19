@@ -1,3 +1,7 @@
+# Build log draft notice
+
+This file contains earlier first-person notes and hour totals. They are not independently verified by repository history. The student should confirm or correct those personal claims before submitting the log. The factual follow-up below records repository changes and automated checks without claiming student time. The current Git history shows commits on four distinct dates, and this log has entries for four dates; the assignment asks for five commit dates and six daily entries. Add only real dated work and actual time. Do not backdate or invent off-days.
+
 ## Day 1 — 2026-12-16
 
 **Hours worked:** 2
@@ -53,3 +57,13 @@ After that I connected the portfolio calculation engine to the workload form and
 **Stuck on:** The first API calls failed with an authentication error because the environment variable name and the API key setup didn't match, which I fixed. I also had TypeScript and ESLint problems with `any` types and React state updates inside effects, and I still need to run the final checks after my latest changes. The bigger open problem is that free-text provider and model values can make a calculation fail, and the current recommendations need stronger quality-tier explanations and a clearer breakdown of where the savings come from.
 
 **Tomorrow:** Improve the optimisation engine with top-three model alternatives, explainable recommendations, a savings breakdown for each lever, and routing logic. Review how the levers combine so nothing is double-counted. I also still want to validate data restored from localStorage with Zod and add more automated tests.
+
+### Day 4 follow-up — 2026-12-19 (repository work recorded after the entry above)
+
+This follow-up records changes found in the repository after the original Day 4 note. It is not a claim about the student's hours. Add or correct time spent using the student's actual records if the assignment requires hours.
+
+**Completed in the repository:** Implemented model alternatives with task-specific evidence, a savings breakdown, routing estimates, prompt-cache and batch scenarios with a non-overlap rule, public report storage and retrieval, lead storage, database-backed request limits and an AI daily budget cap. Added Supabase SQL policies and functions, support for the current Supabase secret-key format, and a server environment template. The UI and API contain fallback messages for features whose credentials are absent. Replaced starter page metadata, improved display precision for low-dollar estimates, and tightened validation of monthly request counts and token counts.
+
+**Verification status:** Local checks completed successfully after the code changes: 69 tests passed across 9 test files; `npx tsc --noEmit` passed; `npx eslint src` passed; and `npm run build` produced the production build. Vitest printed a non-blocking Vite config-loader warning. These checks did not make live calls to Groq, Supabase or Resend, and they do not replace a production deployment check.
+
+**Still required from the student:** Enter only actual hours and genuine customer conversations. Capture real deployment screenshots/demo evidence and complete any assignment-specific self-assessment. Do not treat this follow-up as a substitute for those personal deliverables.

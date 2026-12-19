@@ -261,24 +261,34 @@ const MODEL_EVIDENCE: Record<string, string> = {
  * equivalence claim. Unsupported tasks have no classification and cannot be
  * used for a recommendation.
  */
-export const MODEL_TIERS: ModelTier[] = MODEL_TIER_CANDIDATES.map(
-  (candidate) => ({
-    ...candidate,
-    taskClassifications: Object.fromEntries(
-      candidate.supportedTasks.map((task) => [
-        task,
-        {
-          tier: TASK_TIER_OVERRIDES[candidate.modelId]?.[task] ?? candidate.tier,
-          evidenceUrl: MODEL_EVIDENCE[candidate.modelId] ?? PROVIDER_EVIDENCE[candidate.provider],
-          explanation: candidate.modelId === "deepseek-flash" && (task === "Code" || task === "Agentic/Multi-step")
-            ? "DeepSeek's published V4.1 Flash update reports stronger coding-agent and agentic benchmark results than the earlier version; this is provider-reported evidence."
-            : `Provider documentation describes this model's capabilities; assigning it to ${task} is a preliminary engineering judgment, not an independent benchmark result.`,
-          tradeOff: "Output quality may differ on your prompts. Validate with representative examples before switching.",
-          confidence: candidate.modelId === "deepseek-flash" && (task === "Code" || task === "Agentic/Multi-step")
-            ? "medium" as const
-            : "low" as const,
-        },
-      ])
-    ) as Partial<Record<TaskType, TaskClassification>>,
-  })
-);
+export const MODEL_TIERS: ModelTier[] = [];
+
+for (const candidate of MODEL_TIER_CANDIDATES) {
+  const taskClassifications: Partial<Record<TaskType, TaskClassification>> = {};
+
+  for (const task of candidate.supportedTasks) {
+    const hasDeepSeekEvidence =
+      candidate.modelId === "deepseek-flash" &&
+      (task === "Code" || task === "Agentic/Multi-step");
+    const tierOverride = TASK_TIER_OVERRIDES[candidate.modelId]?.[task];
+    const evidenceUrl = MODEL_EVIDENCE[candidate.modelId];
+
+    let explanation = `Provider documentation describes this model's capabilities; assigning it to ${task} is a preliminary engineering judgment, not an independent benchmark result.`;
+    let confidence: ClassificationConfidence = "low";
+
+    if (hasDeepSeekEvidence) {
+      explanation = "DeepSeek's published V4.1 Flash update reports stronger coding-agent and agentic benchmark results than the earlier version; this is provider-reported evidence.";
+      confidence = "medium";
+    }
+
+    taskClassifications[task] = {
+      tier: tierOverride ?? candidate.tier,
+      evidenceUrl: evidenceUrl ?? PROVIDER_EVIDENCE[candidate.provider],
+      explanation,
+      tradeOff: "Output quality may differ on your prompts. Validate with representative examples before switching.",
+      confidence,
+    };
+  }
+
+  MODEL_TIERS.push({ ...candidate, taskClassifications });
+}

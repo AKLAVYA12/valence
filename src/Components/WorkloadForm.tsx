@@ -214,7 +214,7 @@ function numberInput(
       type="number"
       min="0"
       max={max}
-      step="any"
+      step={name === "requestsPerMonth" || name === "inputTokens" || name === "outputTokens" ? 1 : "any"}
       name={name}
       value={workload[name]}
       onChange={(event) => changeField(index, event)}

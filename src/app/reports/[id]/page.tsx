@@ -39,9 +39,15 @@ export async function generateMetadata({ params }: ReportContext): Promise<Metad
   };
 }
 
-const money = (amount: number) => new Intl.NumberFormat("en-US", {
-  style: "currency", currency: "USD", maximumFractionDigits: 2,
-}).format(amount);
+function money(amount: number) {
+  const decimals = Math.abs(amount) < 1 ? 4 : 2;
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: decimals,
+  }).format(amount);
+}
 
 export default async function SharedReport({ params }: ReportContext) {
   const { id } = await params;

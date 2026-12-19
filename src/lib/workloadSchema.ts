@@ -21,11 +21,24 @@ export const workloadSchema = z.object({
 
   model: z.string().min(1, "Model name is required"),
 
-  requestsPerMonth: z.number().min(0, "Requests cannot be negative"),
+  // These limits prevent accidental values from creating unrealistic totals.
+  requestsPerMonth: z
+    .number()
+    .int()
+    .min(0, "Requests cannot be negative")
+    .max(1_000_000_000, "Requests per month cannot exceed 1 billion"),
 
-  inputTokens: z.number().min(0, "Input tokens cannot be negative"),
+  inputTokens: z
+    .number()
+    .int()
+    .min(0, "Input tokens cannot be negative")
+    .max(10_000_000, "Input tokens per request cannot exceed 10 million"),
 
-  outputTokens: z.number().min(0, "Output tokens cannot be negative"),
+  outputTokens: z
+    .number()
+    .int()
+    .min(0, "Output tokens cannot be negative")
+    .max(10_000_000, "Output tokens per request cannot exceed 10 million"),
 
   taskType: z.enum(TASK_TYPES),
 

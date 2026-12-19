@@ -49,6 +49,13 @@ type CostScenario = {
   confidence: ClassificationConfidence | null;
 };
 
+type ScenarioCosts = {
+  baselineCostUSD: number;
+  cachingSavingsUSD: number;
+  batchSavingsUSD: number;
+  optimizedCostUSD: number;
+};
+
 function getScenarioCost(
   workload: Workload,
   scenario: CostScenario,
@@ -187,7 +194,7 @@ export function calculateOptimizedCost(
   }
 
   let bestScenario: CostScenario | null = null;
-  let bestCosts: NonNullable<ReturnType<typeof getScenarioCost>> | null = null;
+  let bestCosts: ScenarioCosts | null = null;
 
   for (const scenario of scenarios) {
     const costs = getScenarioCost(workload, scenario, pricingDate);

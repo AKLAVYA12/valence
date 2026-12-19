@@ -92,32 +92,25 @@ export function calculatePortfolioResults(
     });
   }
 
-  const currentMonthlyCostUSD = lines.reduce(
-    (total, line) => total + line.baseline.totalMonthlyCostUSD,
-    0
-  );
+  let currentMonthlyCostUSD = 0;
+  let optimizedMonthlyCostUSD = 0;
+  let meterlineMonthlyCostUSD = 0;
 
-  const optimizedMonthlyCostUSD = lines.reduce(
-    (total, line) =>
-      total + line.optimization.optimizedMonthlyCostUSD,
-    0
-  );
+  for (const line of lines) {
+    currentMonthlyCostUSD += line.baseline.totalMonthlyCostUSD;
+    optimizedMonthlyCostUSD += line.optimization.optimizedMonthlyCostUSD;
+    meterlineMonthlyCostUSD += line.meterline.committedCapacityCostUSD;
+  }
 
   const monthlySavingsUSD =
     currentMonthlyCostUSD - optimizedMonthlyCostUSD;
 
   const annualSavingsUSD = monthlySavingsUSD * 12;
 
-  const savingsPercentage =
-    currentMonthlyCostUSD > 0
-      ? (monthlySavingsUSD / currentMonthlyCostUSD) * 100
-      : 0;
-
-  const meterlineMonthlyCostUSD = lines.reduce(
-    (total, line) =>
-      total + line.meterline.committedCapacityCostUSD,
-    0
-  );
+  let savingsPercentage = 0;
+  if (currentMonthlyCostUSD > 0) {
+    savingsPercentage = (monthlySavingsUSD / currentMonthlyCostUSD) * 100;
+  }
 
   const meterlineMonthlySavingsUSD =
     currentMonthlyCostUSD - meterlineMonthlyCostUSD;

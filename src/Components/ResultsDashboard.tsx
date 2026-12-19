@@ -6,12 +6,15 @@ type ResultsDashboardProps = {
   reportId: string | null;
 };
 
-const money = (amount: number) =>
-  new Intl.NumberFormat("en-US", {
+function money(amount: number) {
+  const decimals = Math.abs(amount) < 1 ? 4 : 2;
+  return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
-    maximumFractionDigits: 2,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: decimals,
   }).format(amount);
+}
 
 const savingsLabels = [
   ["Model downgrade", "modelDowngradeUSD"],
@@ -24,15 +27,14 @@ export default function ResultsDashboard({
   result,
   reportId,
 }: ResultsDashboardProps) {
-  const maxLeverSavings = Math.max(
-    ...result.lines.flatMap((line) => [
-      line.optimization.savingsBreakdown.modelDowngradeUSD,
-      line.optimization.savingsBreakdown.promptCachingUSD,
-      line.optimization.savingsBreakdown.batchProcessingUSD,
-      line.optimization.savingsBreakdown.modelRoutingUSD,
-    ]),
-    1
-  );
+  let maxLeverSavings = 1;
+  for (const line of result.lines) {
+    const breakdown = line.optimization.savingsBreakdown;
+    maxLeverSavings = Math.max(maxLeverSavings, breakdown.modelDowngradeUSD);
+    maxLeverSavings = Math.max(maxLeverSavings, breakdown.promptCachingUSD);
+    maxLeverSavings = Math.max(maxLeverSavings, breakdown.batchProcessingUSD);
+    maxLeverSavings = Math.max(maxLeverSavings, breakdown.modelRoutingUSD);
+  }
 
   return (
     <section className="results" aria-labelledby="results-title">
@@ -69,10 +71,10 @@ export default function ResultsDashboard({
         <p className="muted">Caching is applied only to non-batched traffic, so the same request is never counted twice.</p>
         <div className="lever-list">
           {savingsLabels.map(([label, key]) => {
-            const value = result.lines.reduce(
-              (total, line) => total + line.optimization.savingsBreakdown[key],
-              0
-            );
+            let value = 0;
+            for (const line of result.lines) {
+              value += line.optimization.savingsBreakdown[key];
+            }
             return (
               <div className="lever-row" key={key}>
                 <span>{label}</span>

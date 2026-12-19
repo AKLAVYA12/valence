@@ -60,7 +60,7 @@ For this scale I would keep the deterministic engine stateless and run it in hor
 
 ## Security and privacy boundaries
 
-- `SUPABASE_SERVICE_ROLE_KEY`, `GROQ_API_KEY`, and `RESEND_API_KEY` are server-only environment variables.
+- `SUPABASE_SECRET_KEY` (or the older `SUPABASE_SERVICE_ROLE_KEY`), `GROQ_API_KEY`, and `RESEND_API_KEY` are server-only environment variables.
 - No table has anonymous row-level-security policies. Database access from this app uses the service-role key only in server modules.
 - The report API accepts no contact fields. Public reports therefore do not contain email or company details.
 - Rate-limit keys store a salted SHA-256 hash of the selected client address, not the raw address.

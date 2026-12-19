@@ -36,4 +36,20 @@ describe("workloadExtractionSchema", () => {
     };
     expect(workloadExtractionSchema.safeParse(invalidTask).success).toBe(false);
   });
+
+  it("requires whole numbers for monthly requests and token counts", () => {
+    const fractionalRequests = {
+      ...validExtraction,
+      workload: { ...validExtraction.workload, requestsPerMonth: 1.5 },
+    };
+    expect(workloadExtractionSchema.safeParse(fractionalRequests).success).toBe(false);
+  });
+
+  it("rejects request counts above the documented limit", () => {
+    const tooManyRequests = {
+      ...validExtraction,
+      workload: { ...validExtraction.workload, requestsPerMonth: 1_000_000_001 },
+    };
+    expect(workloadExtractionSchema.safeParse(tooManyRequests).success).toBe(false);
+  });
 });

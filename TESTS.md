@@ -18,6 +18,8 @@ npx vitest run
 | `src/lib/sanity.test.ts` | Basic Vitest configuration smoke check. |
 | `src/lib/workloadExtractionSchema.test.ts` | Valid structured extraction output and rejection of invalid inferred-field names. |
 
+The workload extraction schema tests also check that monthly request counts are whole numbers and stay within the schema's documented maximum. Input and output token counts use the same whole-number rule and have their own maximums.
+
 Additional checks:
 
 ```powershell
