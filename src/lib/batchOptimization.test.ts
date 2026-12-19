@@ -93,4 +93,90 @@ describe("calculateBatchSavings", () => {
 
     expect(result).toBeNull();
   });
+
+it("uses long-context batch rates above 272,000 input tokens", () => {
+  const workload = makeWorkload({
+    requestsPerMonth: 1,
+    inputTokens: 272_001,
+    outputTokens: 100,
+    batchEligiblePercentage: 50,
+  });
+
+  const result = calculateBatchSavings(workload, "2026-12-19");
+  const baseline = calculateBaselineCost(workload, "2026-12-19");
+
+  expect(result).not.toBeNull();
+  expect(baseline).not.toBeNull();
+
+  expect(result!.pricingVariant).toBe("Long context");
+
+  expect(result!.baselineMonthlyCostUSD).toBeCloseTo(
+    baseline!.totalMonthlyCostUSD
+  );
+
+  // Half the traffic uses standard long-context rates,
+  // and half uses long-context batch rates.
+  const expectedInputCost =
+    (136_000.5 / 1_000_000) * 16 +
+    (136_000.5 / 1_000_000) * 8;
+
+  const expectedOutputCost =
+    (50 / 1_000_000) * 60 +
+    (50 / 1_000_000) * 30;
+
+  expect(result!.optimizedMonthlyCostUSD).toBeCloseTo(
+    expectedInputCost + expectedOutputCost
+  );
+});
+
+it("uses standard batch rates at exactly 272,000 input tokens", () => {
+  const result = calculateBatchSavings(
+    makeWorkload({
+      requestsPerMonth: 1,
+      inputTokens: 272_000,
+      outputTokens: 100,
+      batchEligiblePercentage: 50,
+    }),
+    "2026-12-19"
+  );
+
+  expect(result).not.toBeNull();
+  expect(result!.pricingVariant).toBeUndefined();
+
+  const expectedCost =
+    (136_000 / 1_000_000) * 8 +
+    (136_000 / 1_000_000) * 4 +
+    (50 / 1_000_000) * 40 +
+    (50 / 1_000_000) * 20;
+
+  expect(result!.optimizedMonthlyCostUSD).toBeCloseTo(
+    expectedCost
+  );
+});
+
+it("uses future-dated Gemini pricing for batch calculations", () => {
+  const workload = makeWorkload({
+    provider: "Google Gemini",
+    model: "Gemini 3.8 Flash",
+    requestsPerMonth: 1,
+    inputTokens: 1_000,
+    outputTokens: 500,
+    batchEligiblePercentage: 50,
+  });
+
+  const result = calculateBatchSavings(workload, "2027-01-01");
+
+  expect(result).not.toBeNull();
+  expect(result!.pricingVariant).toBe("2027 price update");
+
+  const expectedCost =
+    (500 / 1_000_000) * 1.5 +
+    (500 / 1_000_000) * 0.75 +
+    (250 / 1_000_000) * 7.5 +
+    (250 / 1_000_000) * 3.75;
+
+  expect(result!.optimizedMonthlyCostUSD).toBeCloseTo(
+    expectedCost
+  );
+});
 });

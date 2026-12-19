@@ -2,18 +2,7 @@
 "use client";
 
 import { useState } from "react";
-
-type Workload = {
-  provider: string;
-  model: string;
-  requestsPerMonth: number;
-  inputTokens: number;
-  outputTokens: number;
-  taskType: string;
-  quality: string;
-  repeatedPrefixPercentage: number;
-  batchEligiblePercentage: number;
-};
+import type { Workload } from "@/lib/workloadSchema";
 
 type DescriptionInputProps = {
   onExtract: (
@@ -70,7 +59,7 @@ export default function DescriptionInput({
   }
 
   return (
-    <div>
+    <div className="description-card">
       <h2>Describe your AI workload</h2>
 
       <p>
@@ -79,8 +68,11 @@ export default function DescriptionInput({
       </p>
 
       <form onSubmit={handleSubmit}>
+        <label htmlFor="workload-description">Plain-English workload description</label>
         <textarea
+          id="workload-description"
           value={description}
+          maxLength={5000}
           onChange={(e) => setDescription(e.target.value)}
           placeholder="Example: We use GPT-4o for 100,000 customer support requests per month..."
           rows={6}
@@ -91,7 +83,7 @@ export default function DescriptionInput({
         </button>
       </form>
 
-      {error && <p>{error}</p>}
+      {error && <p className="error-message" role="alert">{error}</p>}
     </div>
   );
 }

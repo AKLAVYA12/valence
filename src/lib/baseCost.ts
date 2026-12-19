@@ -1,6 +1,10 @@
 
 import type { Workload } from "./workloadSchema";
-import { findModelPricing } from "./pricing";
+import {
+  findModelPricing,
+  resolveModelPricing,
+} from "./pricing";
+
 export type BaselineCostResult = {
   provider: string;
   model: string;
@@ -18,19 +22,22 @@ export type BaselineCostResult = {
 
   pricingSourceUrl: string;
   pricingCheckedAt: string;
+  pricingVariant?: string;
 };
 
 /**
- * Calculates the estimated monthly cost of a workload
- * using the model's standard input and output rates.
+ * Calculates estimated monthly workload cost using
+ * the applicable standard pricing rates.
  *
- * Caching and batch discounts are intentionally excluded.
- * They will be calculated as separate optimization levers.
+ * Caching and batch discounts remain separate
+ * optimization levers.
  *
- * Returns null when no verified pricing entry is available.
+ * pricingDate is injectable to make date-based
+ * pricing calculations deterministic in tests.
  */
 export function calculateBaselineCost(
-  workload: Workload
+  workload: Workload,
+  pricingDate: string = new Date().toISOString().slice(0, 10)
 ): BaselineCostResult | null {
   const pricing = findModelPricing(
     workload.provider,
@@ -52,26 +59,30 @@ export function calculateBaselineCost(
       (value) => !Number.isFinite(value) || value < 0
     )
   ) {
-    throw new Error("Workload values must be finite and non-negative.");
+    throw new Error(
+      "Workload values must be finite and non-negative."
+    );
   }
 
-  // Total monthly token usage
+  const resolvedPricing = resolveModelPricing(
+    pricing,
+    workload.inputTokens,
+    pricingDate
+  );
+
   const monthlyInputTokens =
     workload.requestsPerMonth * workload.inputTokens;
 
   const monthlyOutputTokens =
     workload.requestsPerMonth * workload.outputTokens;
 
-  // Convert tokens into millions
-  const inputMillions = monthlyInputTokens / 1_000_000;
-  const outputMillions = monthlyOutputTokens / 1_000_000;
-
-  // Calculate costs using standard published pricing
   const inputCostUSD =
-    inputMillions * pricing.standard.inputPerMillion;
+    (monthlyInputTokens / 1_000_000) *
+    resolvedPricing.standard.inputPerMillion;
 
   const outputCostUSD =
-    outputMillions * pricing.standard.outputPerMillion;
+    (monthlyOutputTokens / 1_000_000) *
+    resolvedPricing.standard.outputPerMillion;
 
   const totalMonthlyCostUSD =
     inputCostUSD + outputCostUSD;
@@ -93,5 +104,6 @@ export function calculateBaselineCost(
 
     pricingSourceUrl: pricing.sources.standard.url,
     pricingCheckedAt: pricing.sources.standard.checkedAt,
+    pricingVariant: resolvedPricing.variantLabel,
   };
 }

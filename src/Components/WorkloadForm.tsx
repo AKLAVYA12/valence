@@ -1,20 +1,9 @@
-
 "use client";
 
-import { useState,useEffect } from "react";
-import { workloadsSchema } from "@/lib/workloadSchema";
-
-type Workload = {
-  provider: string;
-  model: string;
-  requestsPerMonth: number;
-  inputTokens: number;
-  outputTokens: number;
-  taskType: string;
-  quality: string;
-  repeatedPrefixPercentage: number;
-  batchEligiblePercentage: number;
-};
+import { useEffect, useState } from "react";
+import type { ChangeEvent, FormEvent, ReactNode } from "react";
+import { MODEL_PRICING } from "@/lib/pricing";
+import { workloadsSchema, type Workload } from "@/lib/workloadSchema";
 
 type WorkloadFormProps = {
   extractedWorkload: Workload | null;
@@ -22,290 +11,213 @@ type WorkloadFormProps = {
   onWorkloadsSubmit: (workloads: Workload[]) => void;
 };
 
+const PROVIDERS = [
+  "OpenAI",
+  "Anthropic",
+  "Google Gemini",
+  "Mistral",
+  "DeepSeek",
+  "Groq",
+] as const;
+
+const TASKS = [
+  "Chat",
+  "Classification/Extraction",
+  "Summarization",
+  "Code",
+  "RAG/Q&A",
+  "Agentic/Multi-step",
+] as const;
+
 const initialWorkload: Workload = {
   provider: "OpenAI",
-  model: "",
+  model: "GPT-6.3 Astra",
   requestsPerMonth: 0,
   inputTokens: 0,
   outputTokens: 0,
   taskType: "Chat",
-  quality: "Frontier",
+  quality: "Good enough",
   repeatedPrefixPercentage: 0,
   batchEligiblePercentage: 0,
 };
 
-  export default function WorkloadForm({
-    extractedWorkload,
-    inferredFields,
-    onWorkloadsSubmit,
-  }: WorkloadFormProps) {
-  const [workloads, setWorkloads] = useState<Workload[]>([
-    { ...initialWorkload },
-  ]);
-
+export default function WorkloadForm({
+  extractedWorkload,
+  inferredFields,
+  onWorkloadsSubmit,
+}: WorkloadFormProps) {
+  const [workloads, setWorkloads] = useState<Workload[]>([{ ...initialWorkload }]);
   const [errors, setErrors] = useState<string[]>([]);
-  const [success, setSuccess] = useState("");
-  const [isLoaded,setIsLoaded] = useState(false);
-  function handleChange(
-    index: number,
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
-  ) {
-    const { name, value } = e.target;
+  const [isLoaded, setIsLoaded] = useState(false);
 
-    setWorkloads((prev) =>
-      prev.map((workload, i) =>
-        i === index
-          ? {
-              ...workload,
-              [name]:
-                name === "requestsPerMonth" ||
-                name === "inputTokens" ||
-                name === "outputTokens" ||
-                name === "repeatedPrefixPercentage" ||
-                name === "batchEligiblePercentage"
-                  ? Number(value)
-                  : value,
-            }
-          : workload
-      )
-    );
-
-    setErrors([]);
-    setSuccess("");
-  }
   useEffect(() => {
-    if (isLoaded) {
-      localStorage.setItem(
-        "valence-workloads",
-        JSON.stringify(workloads)
-      );
+    try {
+      const saved = localStorage.getItem("valence-workloads");
+      if (saved) {
+        const parsed = workloadsSchema.safeParse(JSON.parse(saved));
+        if (parsed.success) {
+          // Restore only data that still matches the workload schema.
+          // eslint-disable-next-line react-hooks/set-state-in-effect
+          setWorkloads(parsed.data);
+        }
+      }
+    } catch {
+      localStorage.removeItem("valence-workloads");
     }
+    setIsLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isLoaded) return;
+    localStorage.setItem("valence-workloads", JSON.stringify(workloads));
   }, [workloads, isLoaded]);
 
-  useEffect(()=>{
-     const savedWorkloads = localStorage.getItem("valence-workloads");
-
-  if (savedWorkloads) {
-    try {
-      const parsedWorkloads = JSON.parse(savedWorkloads);
-
-      if (Array.isArray(parsedWorkloads)) {
-        // We need to restore data loaded from LocalStorage.
-       // eslint-disable-next-line react-hooks/set-state-in-effect
-        setWorkloads(parsedWorkloads as Workload[]);
-      }
-    } catch (error) {
-      console.log("Error loading workloads:", error);
-    }
-  }
-  setIsLoaded(true);
-  },[]);
-
   useEffect(() => {
-  if (!extractedWorkload) return;
-
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  setWorkloads((currentWorkloads) => {
-    const updatedWorkloads = [...currentWorkloads];
-    updatedWorkloads[0] = { ...extractedWorkload };
-    return updatedWorkloads;
-  });
+    if (!extractedWorkload) return;
+    // AI output is placed in the editable form; calculation waits for submit.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setWorkloads((current) => {
+      const next = [...current];
+      next[0] = { ...extractedWorkload };
+      return next;
+    });
   }, [extractedWorkload]);
 
-  function addWorkload() {
-    setWorkloads((prev) => [...prev, { ...initialWorkload }]);
+  function changeField(
+    index: number,
+    event: ChangeEvent<HTMLInputElement | HTMLSelectElement>
+  ) {
+    const { name, value } = event.target;
+    setWorkloads((current) => current.map((workload, row) => {
+      if (row !== index) return workload;
+      if (name === "provider") {
+        const nextModel = MODEL_PRICING.find(
+          (pricing) => pricing.provider === value && pricing.status !== "deprecated"
+        );
+        return { ...workload, provider: value, model: nextModel?.model ?? "" };
+      }
+      const numericField = [
+        "requestsPerMonth", "inputTokens", "outputTokens",
+        "repeatedPrefixPercentage", "batchEligiblePercentage",
+      ].includes(name);
+      return { ...workload, [name]: numericField ? Number(value) : value };
+    }));
     setErrors([]);
-    setSuccess("");
   }
 
-  function removeWorkload(index: number) {
-    if (workloads.length === 1) return;
-
-    setWorkloads((prev) =>
-      prev.filter((_, i) => i !== index)
-    );
-
-    setErrors([]);
-    setSuccess("");
-  }
-
-  function ClearAll() {
-     localStorage.removeItem("valence-workloads");
-     setWorkloads([initialWorkload]);
-  }
-
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
     const result = workloadsSchema.safeParse(workloads);
-
     if (!result.success) {
-      const errorMessages = result.error.issues.map(
-        (issue) => issue.message
-      );
-
-      setErrors(errorMessages);
-      setSuccess("");
+      setErrors([...new Set(result.error.issues.map((issue) => issue.message))]);
       return;
     }
-
     setErrors([]);
-    setSuccess("All workloads are valid!");
-
     onWorkloadsSubmit(result.data);
   }
 
+  function clearAll() {
+    const fresh = [{ ...initialWorkload }];
+    setWorkloads(fresh);
+    setErrors([]);
+    localStorage.setItem("valence-workloads", JSON.stringify(fresh));
+  }
+
   return (
-    <form onSubmit={handleSubmit}>
-      <h2>LLM Workload Details</h2>
-
-      {workloads.map((workload, index) => (
-        <section key={index}>
-          <h3>Workload {index + 1}</h3>
-
-          <label>Provider</label>
-          <select
-            name="provider"
-            value={workload.provider}
-            onChange={(e) => handleChange(index, e)}
-          >
-            {[
-              "OpenAI",
-              "Anthropic",
-              "Google Gemini",
-              "Mistral",
-              "DeepSeek",
-              "Groq",
-            ].map((provider) => (
-              <option key={provider} value={provider}>
-                {provider}
-              </option>
-            ))}
-          </select>
-
-          <label>Model Name</label>
-          <input
-            name="model"
-            value={workload.model}
-            onChange={(e) => handleChange(index, e)}
-            placeholder="e.g. GPT-4.1"
-          />
-
-          <label>Requests per Month</label>
-          <input
-            type="number"
-            min="0"
-            name="requestsPerMonth"
-            value={workload.requestsPerMonth}
-            onChange={(e) => handleChange(index, e)}
-          />
-
-          <label>Average Input Tokens per Request</label>
-          <input
-            type="number"
-            min="0"
-            name="inputTokens"
-            value={workload.inputTokens}
-            onChange={(e) => handleChange(index, e)}
-          />
-
-          <label>Average Output Tokens per Request</label>
-          <input
-            type="number"
-            min="0"
-            name="outputTokens"
-            value={workload.outputTokens}
-            onChange={(e) => handleChange(index, e)}
-          />
-
-          <label>Task Type</label>
-          <select
-            name="taskType"
-            value={workload.taskType}
-            onChange={(e) => handleChange(index, e)}
-          >
-            {[
-              "Chat",
-              "Classification/Extraction",
-              "Summarization",
-              "Code",
-              "RAG/Q&A",
-              "Agentic/Multi-step",
-            ].map((task) => (
-              <option key={task} value={task}>
-                {task}
-              </option>
-            ))}
-          </select>
-
-          <label>Quality Requirement</label>
-          <select
-            name="quality"
-            value={workload.quality}
-            onChange={(e) => handleChange(index, e)}
-          >
-            {["Frontier", "Good enough", "Cheapest that works"].map(
-              (quality) => (
-                <option key={quality} value={quality}>
-                  {quality}
-                </option>
-              )
+    <form className="workload-form" onSubmit={submit}>
+      {workloads.map((workload, index) => {
+        const availableModels = MODEL_PRICING.filter(
+          (pricing) => pricing.provider === workload.provider && pricing.status !== "deprecated"
+        );
+        return (
+          <section className="workload-card" key={index} aria-labelledby={`workload-${index}`}>
+            <h3 id={`workload-${index}`}>Workload {index + 1}</h3>
+            <div className="form-grid">
+              {field("provider", "Provider", inferredFields, (
+                <select name="provider" value={workload.provider} onChange={(event) => changeField(index, event)}>
+                  {!PROVIDERS.includes(workload.provider as typeof PROVIDERS[number]) && <option value={workload.provider}>{workload.provider} · choose a supported provider</option>}
+                  {PROVIDERS.map((provider) => <option key={provider}>{provider}</option>)}
+                </select>
+              ))}
+              {field("model", "Model", inferredFields, (
+                <select name="model" value={workload.model} onChange={(event) => changeField(index, event)}>
+                  <option value="">Choose a model</option>
+                  {workload.model && !availableModels.some((model) => model.model === workload.model) && <option value={workload.model}>Unrecognized: {workload.model} · choose a listed model</option>}
+                  {availableModels.map((model) => <option key={model.modelId} value={model.model}>{model.model}{model.status === "preview" ? " · Preview" : ""}</option>)}
+                </select>
+              ))}
+              {field("requestsPerMonth", "Requests per month", inferredFields, numberInput(workload, "requestsPerMonth", index, changeField))}
+              {field("inputTokens", "Average input tokens per request", inferredFields, numberInput(workload, "inputTokens", index, changeField))}
+              {field("outputTokens", "Average output tokens per request", inferredFields, numberInput(workload, "outputTokens", index, changeField))}
+              {field("taskType", "Task type", inferredFields, (
+                <select name="taskType" value={workload.taskType} onChange={(event) => changeField(index, event)}>
+                  {TASKS.map((task) => <option key={task}>{task}</option>)}
+                </select>
+              ))}
+              {field("quality", "Quality requirement", inferredFields, (
+                <select name="quality" value={workload.quality} onChange={(event) => changeField(index, event)}>
+                  <option value="Frontier">Must stay frontier</option>
+                  <option value="Good enough">Good enough is fine</option>
+                  <option value="Cheapest that works">Cheapest that works</option>
+                </select>
+              ))}
+              {field("repeatedPrefixPercentage", "Repeated prefix input (%)", inferredFields, numberInput(workload, "repeatedPrefixPercentage", index, changeField, 100))}
+              {field("batchEligiblePercentage", "Requests that can wait up to 24 hours (%)", inferredFields, numberInput(workload, "batchEligiblePercentage", index, changeField, 100))}
+            </div>
+            {workloads.length > 1 && (
+              <button className="secondary-button" type="button" onClick={() => setWorkloads((current) => current.filter((_, row) => row !== index))}>
+                Remove workload
+              </button>
             )}
-          </select>
-
-          <label>Repeated Prefix Input Tokens (%)</label>
-          <input
-            type="number"
-            min="0"
-            max="100"
-            name="repeatedPrefixPercentage"
-            value={workload.repeatedPrefixPercentage}
-            onChange={(e) => handleChange(index, e)}
-          />
-
-          <label>Requests That Can Wait 24 Hours (%)</label>
-          <input
-            type="number"
-            min="0"
-            max="100"
-            name="batchEligiblePercentage"
-            value={workload.batchEligiblePercentage}
-            onChange={(e) => handleChange(index, e)}
-          />
-
-          <button
-            type="button"
-            onClick={() => removeWorkload(index)}
-            disabled={workloads.length === 1}
-          >
-            Remove Workload
-          </button>
-
-          <hr />
-        </section>
-      ))}
-
-      <button type="button" onClick={addWorkload}>
-        Add Workload
-      </button>
-
-      <button type="submit">
-        Submit All Workloads
-      </button>
-      <button type="button" onClick={ClearAll}>Clear all</button>
+          </section>
+        );
+      })}
 
       {errors.length > 0 && (
-        <div>
-          <h3>Please fix these errors:</h3>
-          <ul>
-            {errors.map((error, index) => (
-              <li key={index}>{error}</li>
-            ))}
-          </ul>
+        <div className="error-message" role="alert">
+          <strong>Please review these fields:</strong>
+          <ul>{errors.map((error) => <li key={error}>{error}</li>)}</ul>
         </div>
       )}
-
-      {success && <p>{success}</p>}
+      <div className="form-actions">
+        <button className="secondary-button" type="button" onClick={() => setWorkloads((current) => [...current, { ...initialWorkload }])}>Add workload</button>
+        <button type="submit">Calculate my costs</button>
+        <button className="secondary-button" type="button" onClick={clearAll}>Reset form</button>
+      </div>
     </form>
+  );
+}
+
+function field(
+  name: string,
+  label: string,
+  inferredFields: string[],
+  control: ReactNode
+) {
+  const inferred = inferredFields.includes(name);
+  return (
+    <div className={`field ${inferred ? "field-inferred" : ""}`} key={name}>
+      <label>{label}{inferred ? " · inferred" : ""}{control}</label>
+    </div>
+  );
+}
+
+function numberInput(
+  workload: Workload,
+  name: "requestsPerMonth" | "inputTokens" | "outputTokens" | "repeatedPrefixPercentage" | "batchEligiblePercentage",
+  index: number,
+  changeField: (index: number, event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => void,
+  max?: number
+) {
+  return (
+    <input
+      type="number"
+      min="0"
+      max={max}
+      step="any"
+      name={name}
+      value={workload[name]}
+      onChange={(event) => changeField(index, event)}
+    />
   );
 }

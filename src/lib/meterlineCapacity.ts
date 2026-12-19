@@ -15,10 +15,14 @@ export type MeterlineCapacityResult = {
   reason: string;
 };
 
-export function calculateMeterlineCapacitySavings(
-  workload: Workload
-): MeterlineCapacityResult | null {
-  const optimization = calculateOptimizedCost(workload);
+  export function calculateMeterlineCapacitySavings(
+    workload: Workload,
+    pricingDate: string = new Date().toISOString().slice(0, 10)
+  ): MeterlineCapacityResult | null {
+  const optimization = calculateOptimizedCost(
+    workload,
+    pricingDate
+  );
 
   if (!optimization) return null;
 

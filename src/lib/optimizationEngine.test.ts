@@ -2,7 +2,7 @@
 import { describe, it, expect } from "vitest";
 import { calculateOptimizedCost } from "./optimizationEngine";
 import type { Workload } from "./workloadSchema";
-import { MODEL_PRICING, findModelPricing } from "./pricing";
+import { MODEL_PRICING } from "./pricing";
 import { findDowngradeOptions } from "./modelDowngrade";
 import { calculateBaselineCost } from "./baseCost";
 
@@ -56,6 +56,41 @@ describe("calculateOptimizedCost", () => {
     expect(result!.optimizedMonthlyCostUSD).toBeLessThanOrEqual(
       result!.currentMonthlyCostUSD
     );
+  });
+
+  it("shows a per-lever breakdown that sums to total savings", () => {
+    const result = calculateOptimizedCost(makeWorkload());
+    expect(result).not.toBeNull();
+    if (!result) return;
+
+    const leverTotal = Object.values(result.savingsBreakdown).reduce(
+      (sum, saving) => sum + saving,
+      0
+    );
+    expect(leverTotal).toBeCloseTo(result.monthlySavingsUSD, 6);
+  });
+
+  it("uses no more than the documented traffic split when routing", () => {
+    const scenarios = MODEL_PRICING.flatMap((model) =>
+      (["Chat", "Classification/Extraction", "Summarization", "RAG/Q&A"] as const).map(
+        (taskType) => calculateOptimizedCost(makeWorkload({
+          provider: model.provider,
+          model: model.model,
+          taskType,
+          quality: "Good enough",
+          repeatedPrefixPercentage: 0,
+          batchEligiblePercentage: 0,
+        }))
+      )
+    );
+    const routed = scenarios.find(
+      (result) => result !== null && result.routedModel !== null
+    );
+
+    expect(routed).toBeDefined();
+    expect(routed!.routingSharePercentage).toBe(30);
+    expect(routed!.savingsBreakdown.modelRoutingUSD).toBeGreaterThan(0);
+    expect(routed!.savingsBreakdown.modelDowngradeUSD).toBe(0);
   });
 
   it("returns null for an unknown current model", () => {

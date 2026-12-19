@@ -86,4 +86,72 @@ describe("calculateBaselineCost", () => {
       )
     ).toThrow();
   });
+
+  it("should use long-context pricing above 272,000 input tokens", () => {
+    const result = calculateBaselineCost(
+      makeWorkload({
+        requestsPerMonth: 1,
+        inputTokens: 272_001,
+        outputTokens: 100,
+      }),
+      "2026-12-19"
+    );
+
+    expect(result?.pricingVariant).toBe("Long context");
+    expect(result?.inputCostUSD).toBeCloseTo(
+      (272_001 / 1_000_000) * 16
+    );
+    expect(result?.outputCostUSD).toBeCloseTo(
+      (100 / 1_000_000) * 60
+    );
+  });
+
+  it("should use standard pricing at exactly 272,000 input tokens", () => {
+    const result = calculateBaselineCost(
+      makeWorkload({
+        requestsPerMonth: 1,
+        inputTokens: 272_000,
+        outputTokens: 100,
+      }),
+      "2026-12-19"
+    );
+
+    expect(result?.pricingVariant).toBeUndefined();
+    expect(result?.inputCostUSD).toBeCloseTo(
+      (272_000 / 1_000_000) * 8
+    );
+  });
+
+  it("should not apply future Gemini pricing before its effective date", () => {
+    const result = calculateBaselineCost(
+      makeWorkload({
+        provider: "Google Gemini",
+        model: "Gemini 3.8 Flash",
+        requestsPerMonth: 1,
+        inputTokens: 1_000,
+        outputTokens: 500,
+      }),
+      "2026-12-31"
+    );
+
+    expect(result?.pricingVariant).toBeUndefined();
+    expect(result?.inputCostUSD).toBeCloseTo(0.00075);
+  });
+
+  it("should apply Gemini pricing updates on their effective date", () => {
+    const result = calculateBaselineCost(
+      makeWorkload({
+        provider: "Google Gemini",
+        model: "Gemini 3.8 Flash",
+        requestsPerMonth: 1,
+        inputTokens: 1_000,
+        outputTokens: 500,
+      }),
+      "2027-01-01"
+    );
+
+    expect(result?.pricingVariant).toBe("2027 price update");
+    expect(result?.inputCostUSD).toBeCloseTo(0.0015);
+    expect(result?.outputCostUSD).toBeCloseTo(0.00375);
+  });
 });

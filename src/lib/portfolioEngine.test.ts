@@ -2,7 +2,6 @@
 import { describe, it, expect } from "vitest";
 import { calculatePortfolioResults } from "./portfolioEngine";
 import { calculateBaselineCost } from "./baseCost";
-import { calculateOptimizedCost } from "./optimizationEngine";
 import type { Workload } from "./workloadSchema";
 
 function makeWorkload(
@@ -117,4 +116,52 @@ describe("calculatePortfolioResults", () => {
       result!.meterlineMonthlySavingsUSD * 12
     );
   });
+
+it("applies the same future pricing date across multiple workloads", () => {
+  const pricingDate = "2027-01-12";
+
+  const workloads = [
+    makeWorkload({
+      provider: "Google Gemini",
+      model: "Gemini 3.8 Flash",
+      requestsPerMonth: 1_000,
+      inputTokens: 1_000,
+      outputTokens: 500,
+    }),
+    makeWorkload({
+      provider: "Google Gemini",
+      model: "Gemini 4 Carbon",
+      requestsPerMonth: 1_000,
+      inputTokens: 1_000,
+      outputTokens: 500,
+    }),
+  ];
+
+  const result = calculatePortfolioResults(
+    workloads,
+    pricingDate
+  );
+
+  expect(result).not.toBeNull();
+  expect(result!.lines).toHaveLength(2);
+
+  // Both workloads must use their applicable future pricing variants.
+  expect(result!.lines[0]!.baseline.pricingVariant).toBe(
+    "2027 price update"
+  );
+
+  expect(result!.lines[1]!.baseline.pricingVariant).toBe(
+    "Gemini 4 caching update"
+  );
+
+  // Optimization must use the same baseline pricing.
+  for (const line of result!.lines) {
+    expect(line.optimization.currentMonthlyCostUSD).toBeCloseTo(
+      line.baseline.totalMonthlyCostUSD
+    );
+  }
+
+  // Expected: $5.25 + $14.00.
+  expect(result!.currentMonthlyCostUSD).toBeCloseTo(19.25);
+});
 });

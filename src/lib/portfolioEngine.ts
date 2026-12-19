@@ -12,12 +12,14 @@ import {
   calculateMeterlineCapacitySavings,
   type MeterlineCapacityResult,
 } from "./meterlineCapacity";
+import { findDowngradeOptions, type DowngradeOption } from "./modelDowngrade";
 
 export type PortfolioLineResult = {
   workload: Workload;
   baseline: BaselineCostResult;
   optimization: OptimizationResult;
   meterline: MeterlineCapacityResult;
+  alternatives: DowngradeOption[];
 };
 
 export type PortfolioResult = {
@@ -33,31 +35,52 @@ export type PortfolioResult = {
 };
 
 export function calculatePortfolioResults(
-  workloads: Workload[]
+  workloads: Workload[],
+  pricingDate: string = new Date().toISOString().slice(0, 10)
 ): PortfolioResult | null {
   if (workloads.length === 0) return null;
 
   const lines: PortfolioLineResult[] = [];
 
   for (const workload of workloads) {
-    const baseline = calculateBaselineCost(workload);
-    const optimization = calculateOptimizedCost(workload);
-    const meterline = calculateMeterlineCapacitySavings(workload);
+    const baseline = calculateBaselineCost(workload, pricingDate);
+
+    const optimization = calculateOptimizedCost(
+      workload,
+      pricingDate
+    );
+
+    const meterline = calculateMeterlineCapacitySavings(
+      workload,
+      pricingDate
+    );
 
     // Do not produce incomplete portfolio results.
     if (!baseline) {
-    console.error("Baseline calculation failed:", workload.provider, workload.model);
-    return null;
+      console.error(
+        "Baseline calculation failed:",
+        workload.provider,
+        workload.model
+      );
+      return null;
     }
 
     if (!optimization) {
-    console.error("Optimization calculation failed:", workload.provider, workload.model);
-    return null;
+      console.error(
+        "Optimization calculation failed:",
+        workload.provider,
+        workload.model
+      );
+      return null;
     }
 
     if (!meterline) {
-    console.error("Meterline calculation failed:", workload.provider, workload.model);
-    return null;
+      console.error(
+        "Meterline calculation failed:",
+        workload.provider,
+        workload.model
+      );
+      return null;
     }
 
     lines.push({
@@ -65,6 +88,7 @@ export function calculatePortfolioResults(
       baseline,
       optimization,
       meterline,
+      alternatives: findDowngradeOptions(workload, pricingDate).slice(0, 3),
     });
   }
 
@@ -74,7 +98,8 @@ export function calculatePortfolioResults(
   );
 
   const optimizedMonthlyCostUSD = lines.reduce(
-    (total, line) => total + line.optimization.optimizedMonthlyCostUSD,
+    (total, line) =>
+      total + line.optimization.optimizedMonthlyCostUSD,
     0
   );
 
@@ -89,7 +114,8 @@ export function calculatePortfolioResults(
       : 0;
 
   const meterlineMonthlyCostUSD = lines.reduce(
-    (total, line) => total + line.meterline.committedCapacityCostUSD,
+    (total, line) =>
+      total + line.meterline.committedCapacityCostUSD,
     0
   );
 

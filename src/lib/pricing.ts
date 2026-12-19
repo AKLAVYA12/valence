@@ -49,6 +49,9 @@ export type PricingVariant = {
   validFrom?: string;
   validUntil?: string;
 
+  // Applies when input tokens per request exceed this threshold.
+  minInputTokensPerRequestExclusive?: number;
+
   standard: TokenRates;
   caching?: CachePricing;
   batch?: TokenRates;
@@ -111,11 +114,6 @@ const deepSeekPricingSource: PricingSource = {
   checkedAt: CHECKED_AT,
 };
 
-const groqPricingSource: PricingSource = {
-  url: "https://console.groq.com/docs/models",
-  checkedAt: CHECKED_AT,
-};
-
 export const MODEL_PRICING: ModelPricing[] = [
   // =====================================================
   // OPENAI
@@ -159,23 +157,29 @@ export const MODEL_PRICING: ModelPricing[] = [
 
     variants: [
       {
-        label: "Long context",
-        appliesWhen: "Input exceeds 272,000 tokens",
+  label: "Long context",
+  appliesWhen: "Input exceeds 272,000 tokens",
+  minInputTokensPerRequestExclusive: 272_000,
 
-        standard: {
-          inputPerMillion: 16.0,
-          outputPerMillion: 60.0,
-        },
+  standard: {
+    inputPerMillion: 16.0,
+    outputPerMillion: 60.0,
+  },
 
-        caching: {
-          mode: "implicit",
-          readInputPerMillion: 0.8,
-          writeRates: [
-            { duration: "30 minutes", inputPerMillion: 20.0 },
-            { duration: "12 hours", inputPerMillion: 40.0 },
-          ],
-        },
-      },
+  caching: {
+    mode: "implicit",
+    readInputPerMillion: 0.8,
+    writeRates: [
+      { duration: "30 minutes", inputPerMillion: 20.0 },
+      { duration: "12 hours", inputPerMillion: 40.0 },
+    ],
+  },
+
+  batch: {
+    inputPerMillion: 8.0,
+    outputPerMillion: 30.0,
+  },
+},
     ],
   },
 
@@ -411,20 +415,31 @@ export const MODEL_PRICING: ModelPricing[] = [
     ],
 
     variants: [
-      {
-        label: "Long prompt",
-        appliesWhen: "Prompt exceeds 100,000 tokens",
 
-        standard: {
-          inputPerMillion: 0.5,
-          outputPerMillion: 2.5,
-        },
+{
+  label: "Long prompt",
+  appliesWhen: "Prompt exceeds 100,000 tokens",
+  minInputTokensPerRequestExclusive: 100_000,
 
-        batch: {
-          inputPerMillion: 0.25,
-          outputPerMillion: 1.25,
-        },
-      },
+  standard: {
+    inputPerMillion: 0.5,
+    outputPerMillion: 2.5,
+  },
+
+  caching: {
+    mode: "explicit",
+    readInputPerMillion: 0.05,
+    writeRates: [
+      { duration: "5 minutes", inputPerMillion: 0.625 },
+      { duration: "1 hour", inputPerMillion: 1.0 },
+    ],
+  },
+
+  batch: {
+    inputPerMillion: 0.25,
+    outputPerMillion: 1.25,
+  },
+},
     ],
   },
 
@@ -645,7 +660,7 @@ export const MODEL_PRICING: ModelPricing[] = [
     provider: "Mistral",
     model: "Mistral Large 4",
     modelId: "mistral-large-4-0",
-    status: "production",
+    status: "preview",
 
     standard: {
       inputPerMillion: 0.7,
@@ -683,6 +698,11 @@ export const MODEL_PRICING: ModelPricing[] = [
       outputPerMillion: 0.6,
     },
 
+    caching: {
+      mode: "implicit",
+      readInputPerMillion: 0.015,
+    },
+
     batch: {
       inputPerMillion: 0.075,
       outputPerMillion: 0.3,
@@ -690,6 +710,7 @@ export const MODEL_PRICING: ModelPricing[] = [
 
     sources: {
       standard: mistralPricingSource,
+      caching: mistralPricingSource,
       batch: {
         url: "https://docs.mistral.ai/inference/batch-processing",
         checkedAt: CHECKED_AT,
@@ -697,19 +718,24 @@ export const MODEL_PRICING: ModelPricing[] = [
     },
 
     notes: [
-      "No separate cached-input rate is listed in the current pricing table.",
+      "Cached input is priced separately. The catalogue models it as implicit caching.",
     ],
   },
 
   {
     provider: "Mistral",
     model: "Ministral 3 (3B)",
-    modelId: "ministral-3-3b-25-12",
+    modelId: "ministral-3b-2512",
     status: "production",
 
     standard: {
       inputPerMillion: 0.1,
       outputPerMillion: 0.1,
+    },
+
+    caching: {
+      mode: "implicit",
+      readInputPerMillion: 0.01,
     },
 
     batch: {
@@ -719,6 +745,7 @@ export const MODEL_PRICING: ModelPricing[] = [
 
     sources: {
       standard: mistralPricingSource,
+      caching: mistralPricingSource,
       batch: {
         url: "https://docs.mistral.ai/inference/batch-processing",
         checkedAt: CHECKED_AT,
@@ -915,6 +942,86 @@ export const MODEL_PRICING: ModelPricing[] = [
     ],
   },
 ];
+
+export type ResolvedModelPricing = {
+  standard: TokenRates;
+  caching?: CachePricing;
+  batch?: TokenRates;
+  variantLabel?: string;
+};
+
+/**
+ * Resolves the applicable model pricing using:
+ * - Input tokens per request
+ * - Effective pricing date
+ *
+ * Variants without machine-readable conditions are ignored.
+ * For example, DeepSeek off-peak pricing requires a scheduling
+ * assumption and must not be applied automatically.
+ */
+export function resolveModelPricing(
+  pricing: ModelPricing,
+  inputTokensPerRequest: number,
+  pricingDate: string = new Date().toISOString().slice(0, 10)
+): ResolvedModelPricing {
+  const applicableVariants = (pricing.variants ?? [])
+    .filter((variant) => {
+      const hasMachineReadableCondition =
+        variant.minInputTokensPerRequestExclusive !== undefined ||
+        variant.validFrom !== undefined ||
+        variant.validUntil !== undefined;
+
+      if (!hasMachineReadableCondition) {
+        return false;
+      }
+
+      if (
+        variant.minInputTokensPerRequestExclusive !== undefined &&
+        inputTokensPerRequest <=
+          variant.minInputTokensPerRequestExclusive
+      ) {
+        return false;
+      }
+
+      if (
+        variant.validFrom !== undefined &&
+        pricingDate < variant.validFrom
+      ) {
+        return false;
+      }
+
+      if (
+        variant.validUntil !== undefined &&
+        pricingDate > variant.validUntil
+      ) {
+        return false;
+      }
+
+      return true;
+    })
+    .sort((a, b) => {
+      const specificity = (variant: PricingVariant) =>
+        Number(
+          variant.minInputTokensPerRequestExclusive !== undefined
+        ) +
+        Number(variant.validFrom !== undefined) +
+        Number(variant.validUntil !== undefined);
+
+      return (
+        specificity(b) - specificity(a) ||
+        (b.validFrom ?? "").localeCompare(a.validFrom ?? "")
+      );
+    });
+
+  const selectedVariant = applicableVariants[0];
+
+  return {
+    standard: selectedVariant?.standard ?? pricing.standard,
+    caching: selectedVariant?.caching ?? pricing.caching,
+    batch: selectedVariant?.batch ?? pricing.batch,
+    variantLabel: selectedVariant?.label,
+  };
+}
 
 /**
  * Find a pricing entry using its provider and

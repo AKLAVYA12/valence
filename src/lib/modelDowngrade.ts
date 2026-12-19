@@ -1,12 +1,13 @@
 
 import type { Workload } from "./workloadSchema";
 import {
-  MODEL_PRICING,
   findModelPricing,
 } from "./pricing";
 import {
   MODEL_TIERS,
   type QualityTier,
+  type ClassificationConfidence,
+  type TaskType,
 } from "./modelTiers";
 import { calculateBaselineCost } from "./baseCost";
 
@@ -23,6 +24,9 @@ export type DowngradeOption = {
 
   pricingSourceUrl: string;
   reason: string;
+  qualityTradeOff: string;
+  evidenceUrl: string;
+  confidence: ClassificationConfidence;
 };
 
 function getEligibleTiers(quality: string): QualityTier[] {
@@ -42,9 +46,10 @@ function getEligibleTiers(quality: string): QualityTier[] {
 }
 
 export function findDowngradeOptions(
-  workload: Workload
+  workload: Workload,
+  pricingDate: string = new Date().toISOString().slice(0, 10)
 ): DowngradeOption[] {
-  const currentCost = calculateBaselineCost(workload);
+  const currentCost = calculateBaselineCost(workload, pricingDate);
 
   if (!currentCost) {
     return [];
@@ -57,11 +62,13 @@ export function findDowngradeOptions(
   }
 
   const candidates = MODEL_TIERS.filter((entry) => {
+    const taskClassification = entry.taskClassifications?.[
+      workload.taskType as TaskType
+    ];
+
     return (
-      eligibleTiers.includes(entry.tier) &&
-      entry.supportedTasks.some(
-        (task) => task === workload.taskType
-      ) &&
+      taskClassification !== undefined &&
+      eligibleTiers.includes(taskClassification.tier) &&
       !(
         entry.provider === currentCost.provider &&
         entry.modelId === currentCost.modelId
@@ -72,6 +79,14 @@ export function findDowngradeOptions(
   const options: DowngradeOption[] = [];
 
   for (const candidate of candidates) {
+    const taskClassification = candidate.taskClassifications?.[
+      workload.taskType as TaskType
+    ];
+
+    if (!taskClassification) {
+      continue;
+    }
+
     const pricing = findModelPricing(
       candidate.provider,
       candidate.modelId
@@ -81,11 +96,14 @@ export function findDowngradeOptions(
       continue;
     }
 
-    const alternativeCost = calculateBaselineCost({
-      ...workload,
-      provider: pricing.provider,
-      model: pricing.model,
-    });
+    const alternativeCost = calculateBaselineCost(
+      {
+        ...workload,
+        provider: pricing.provider,
+        model: pricing.model,
+      },
+      pricingDate
+    );
 
     if (!alternativeCost) {
       continue;
@@ -111,7 +129,7 @@ export function findDowngradeOptions(
       provider: pricing.provider,
       model: pricing.model,
       modelId: pricing.modelId,
-      tier: candidate.tier,
+      tier: taskClassification.tier,
 
       currentMonthlyCostUSD:
         currentCost.totalMonthlyCostUSD,
@@ -124,7 +142,10 @@ export function findDowngradeOptions(
 
       pricingSourceUrl: pricing.sources.standard.url,
 
-      reason: `This ${candidate.tier} model supports ${workload.taskType} workloads and has a lower estimated cost.`,
+      reason: taskClassification.explanation,
+      qualityTradeOff: taskClassification.tradeOff,
+      evidenceUrl: taskClassification.evidenceUrl,
+      confidence: taskClassification.confidence,
     });
   }
 

@@ -1,34 +1,58 @@
 
 import type { Workload } from "./workloadSchema";
-import { findModelPricing } from "./pricing";
+import {
+  findModelPricing,
+  resolveModelPricing,
+} from "./pricing";
 import { calculateBaselineCost } from "./baseCost";
 
 export type BatchOptimizationResult = {
   provider: string;
   model: string;
   batchEligiblePercentage: number;
+
   eligibleInputTokens: number;
   eligibleOutputTokens: number;
+
   standardInputTokens: number;
   standardOutputTokens: number;
+
   baselineMonthlyCostUSD: number;
   optimizedMonthlyCostUSD: number;
+
   monthlySavingsUSD: number;
   savingsPercentage: number;
+
   pricingSourceUrl: string;
+  pricingVariant?: string;
   reason: string;
 };
 
 export function calculateBatchSavings(
-  workload: Workload
+  workload: Workload,
+  pricingDate: string = new Date().toISOString().slice(0, 10)
 ): BatchOptimizationResult | null {
-  const baseline = calculateBaselineCost(workload);
+  const baseline = calculateBaselineCost(workload, pricingDate);
 
   if (!baseline) return null;
 
-  const pricing = findModelPricing(workload.provider, workload.model);
+  const pricing = findModelPricing(
+    workload.provider,
+    workload.model
+  );
 
-  if (!pricing?.batch) return null;
+  if (!pricing) return null;
+
+  // Resolve the same pricing variant used by baseline calculations.
+  const resolvedPricing = resolveModelPricing(
+    pricing,
+    workload.inputTokens,
+    pricingDate
+  );
+
+  const batchRates = resolvedPricing.batch;
+
+  if (!batchRates) return null;
 
   const eligiblePercentage = workload.batchEligiblePercentage;
 
@@ -57,19 +81,19 @@ export function calculateBatchSavings(
 
   const standardInputCost =
     (standardInputTokens / 1_000_000) *
-    pricing.standard.inputPerMillion;
+    resolvedPricing.standard.inputPerMillion;
 
   const standardOutputCost =
     (standardOutputTokens / 1_000_000) *
-    pricing.standard.outputPerMillion;
+    resolvedPricing.standard.outputPerMillion;
 
   const batchInputCost =
     (eligibleInputTokens / 1_000_000) *
-    pricing.batch.inputPerMillion;
+    batchRates.inputPerMillion;
 
   const batchOutputCost =
     (eligibleOutputTokens / 1_000_000) *
-    pricing.batch.outputPerMillion;
+    batchRates.outputPerMillion;
 
   const optimizedMonthlyCostUSD =
     standardInputCost +
@@ -88,19 +112,28 @@ export function calculateBatchSavings(
   return {
     provider: pricing.provider,
     model: pricing.model,
+
     batchEligiblePercentage: eligiblePercentage,
+
     eligibleInputTokens,
     eligibleOutputTokens,
+
     standardInputTokens,
     standardOutputTokens,
+
     baselineMonthlyCostUSD: baseline.totalMonthlyCostUSD,
     optimizedMonthlyCostUSD,
+
     monthlySavingsUSD,
     savingsPercentage,
+
     pricingSourceUrl:
       pricing.sources.batch?.url ?? pricing.sources.standard.url,
+
+    pricingVariant: resolvedPricing.variantLabel,
+
     reason:
       `${eligiblePercentage}% of requests are assumed batch-eligible. ` +
-      "Eligible traffic uses published batch rates; remaining traffic uses standard rates.",
+      "Eligible traffic uses applicable published batch rates; remaining traffic uses applicable standard rates.",
   };
 }

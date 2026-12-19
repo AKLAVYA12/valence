@@ -1,7 +1,8 @@
 
 import { describe, it, expect } from "vitest";
 import { findDowngradeOptions } from "./modelDowngrade";
-import { findModelPricing } from "./pricing";
+import { findModelPricing, MODEL_PRICING } from "./pricing";
+import { MODEL_TIERS } from "./modelTiers";
 import type { Workload } from "./workloadSchema";
 
 function makeWorkload(
@@ -108,10 +109,25 @@ describe("findDowngradeOptions", () => {
   });
 
   it("returns an empty array for an unsupported quality requirement", () => {
-    const options = findDowngradeOptions(
-      makeWorkload({ quality: "Unknown" })
-    );
+    const invalidQuality = { ...makeWorkload(), quality: "Unknown" } as unknown as Workload;
+    const options = findDowngradeOptions(invalidQuality);
 
     expect(options).toEqual([]);
+  });
+
+  it("stores separate classifications for supported tasks", () => {
+    const flash = MODEL_TIERS.find((entry) => entry.modelId === "deepseek-flash");
+    expect(flash?.taskClassifications?.Chat?.tier).toBe("balanced");
+    expect(flash?.taskClassifications?.Code?.tier).toBe("frontier");
+    expect(flash?.taskClassifications?.Code?.confidence).toBe("medium");
+    expect(flash?.taskClassifications?.Code?.evidenceUrl).toContain("deepseek.com");
+  });
+
+  it("has a task classification for every production pricing entry", () => {
+    for (const pricing of MODEL_PRICING.filter((entry) => entry.status === "production")) {
+      const tier = MODEL_TIERS.find((entry) => entry.modelId === pricing.modelId);
+      expect(tier?.taskClassifications).toBeDefined();
+      expect(Object.keys(tier?.taskClassifications ?? {}).length).toBeGreaterThan(0);
+    }
   });
 });

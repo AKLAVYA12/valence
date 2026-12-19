@@ -1,6 +1,9 @@
 
 import type { Workload } from "./workloadSchema";
-import { findModelPricing } from "./pricing";
+import {
+  findModelPricing,
+  resolveModelPricing,
+} from "./pricing";
 import { calculateBaselineCost } from "./baseCost";
 
 // Modelling assumption, not a guaranteed provider cache-hit rate.
@@ -18,24 +21,40 @@ export type PromptCachingResult = {
   monthlySavingsUSD: number;
   savingsPercentage: number;
   pricingSourceUrl: string;
+  pricingVariant?: string;
   reason: string;
 };
 
 export function calculatePromptCachingSavings(
-  workload: Workload
+  workload: Workload,
+  pricingDate: string = new Date().toISOString().slice(0, 10)
 ): PromptCachingResult | null {
-  const baseline = calculateBaselineCost(workload);
+  const baseline = calculateBaselineCost(workload, pricingDate);
 
   if (!baseline) return null;
 
-  const pricing = findModelPricing(workload.provider, workload.model);
+  const pricing = findModelPricing(
+    workload.provider,
+    workload.model
+  );
 
-  if (!pricing?.caching) return null;
+  if (!pricing) return null;
 
-  // Explicit caching requires cache-write and lifecycle assumptions
+  // Resolve the same pricing variant used by baseline calculations.
+  const resolvedPricing = resolveModelPricing(
+    pricing,
+    workload.inputTokens,
+    pricingDate
+  );
+
+  const caching = resolvedPricing.caching;
+
+  if (!caching || caching.mode !== "implicit") {
+    return null;
+  }
+
+  // Explicit caching needs cache-write and lifecycle assumptions
   // that the current workload form does not collect.
-  if (pricing.caching.mode !== "implicit") return null;
-
   const repeatedPercentage = workload.repeatedPrefixPercentage;
 
   if (
@@ -46,12 +65,13 @@ export function calculatePromptCachingSavings(
     return null;
   }
 
-  const cachedReadRate = pricing.caching.readInputPerMillion;
+  const cachedReadRate = caching.readInputPerMillion;
 
   if (
     cachedReadRate === undefined ||
+    !Number.isFinite(cachedReadRate) ||
     cachedReadRate < 0 ||
-    cachedReadRate >= pricing.standard.inputPerMillion
+    cachedReadRate >= resolvedPricing.standard.inputPerMillion
   ) {
     return null;
   }
@@ -67,7 +87,7 @@ export function calculatePromptCachingSavings(
 
   const uncachedInputCostUSD =
     (uncachedInputTokens / 1_000_000) *
-    pricing.standard.inputPerMillion;
+    resolvedPricing.standard.inputPerMillion;
 
   const cachedInputCostUSD =
     (cachedInputTokens / 1_000_000) * cachedReadRate;
@@ -99,6 +119,7 @@ export function calculatePromptCachingSavings(
     savingsPercentage,
     pricingSourceUrl:
       pricing.sources.caching?.url ?? pricing.sources.standard.url,
+    pricingVariant: resolvedPricing.variantLabel,
     reason:
       "Estimated savings from implicit prompt caching. Assumes 80% of repeated-prefix tokens are cache hits; actual results depend on provider caching behavior.",
   };

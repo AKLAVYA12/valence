@@ -81,8 +81,8 @@ describe("calculatePromptCachingSavings", () => {
   it("returns null when the model has no caching prices", () => {
     const result = calculatePromptCachingSavings(
       makeWorkload({
-        provider: "Mistral",
-        model: "Mistral Small 4",
+        provider: "Groq",
+        model: "Qwen 3.8 27B",
       })
     );
 

@@ -1,6 +1,21 @@
 
 import { z } from "zod";
 
+export const TASK_TYPES = [
+  "Chat",
+  "Classification/Extraction",
+  "Summarization",
+  "Code",
+  "RAG/Q&A",
+  "Agentic/Multi-step",
+] as const;
+
+export const QUALITY_REQUIREMENTS = [
+  "Frontier",
+  "Good enough",
+  "Cheapest that works",
+] as const;
+
 export const workloadSchema = z.object({
   provider: z.string().min(1, "Provider is required"),
 
@@ -12,9 +27,9 @@ export const workloadSchema = z.object({
 
   outputTokens: z.number().min(0, "Output tokens cannot be negative"),
 
-  taskType: z.string().min(1, "Task type is required"),
+  taskType: z.enum(TASK_TYPES),
 
-  quality: z.string().min(1, "Quality requirement is required"),
+  quality: z.enum(QUALITY_REQUIREMENTS),
 
   repeatedPrefixPercentage: z
     .number()
@@ -27,6 +42,9 @@ export const workloadSchema = z.object({
     .max(100, "Percentage cannot be above 100"),
 });
 
-export const workloadsSchema = z.array(workloadSchema).min(1, "At least one workload is required");
+export const workloadsSchema = z
+  .array(workloadSchema)
+  .min(1, "At least one workload is required")
+  .max(25, "A report can contain up to 25 workloads");
 
 export type Workload = z.infer<typeof workloadSchema>;

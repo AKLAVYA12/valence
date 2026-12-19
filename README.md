@@ -1,1 +1,55 @@
-working on this right now !!
+# VALENCE
+
+VALENCE is an LLM cost optimizer for engineers and founders who want to understand their model spend and compare deterministic cost-saving scenarios. Enter one or more workloads manually, or use an optional AI extraction step to prefill an editable form.
+
+## Screenshots and demo
+
+Screenshots and a demo video still need to be captured from a configured deployment before submission. Do not use mock results as product evidence.
+
+## Quick start
+
+```powershell
+npm ci
+npm run dev
+```
+
+Open `http://localhost:3000`. The manual calculator works without external credentials. AI extraction, saved reports, share links, database rate limits, daily AI budget limits, lead storage, and transactional emails require the server configuration below.
+
+Copy `.env.example` to `.env.local` and set values on the server only:
+
+| Variable | Purpose |
+|---|---|
+| `GROQ_API_KEY` | Server-side workload extraction. Never expose this in a `NEXT_PUBLIC_` variable. |
+| `SUPABASE_URL` | Supabase project URL. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-only PostgREST access for reports, leads, rate limits, and daily budget accounting. |
+| `RATE_LIMIT_HASH_SALT` | Random secret used to hash client IPs before storing rate-limit keys. |
+| `RESEND_API_KEY` | Optional Resend transactional email API key. |
+| `RESEND_FROM_EMAIL` | Verified sender address used by Resend. |
+| `APP_BASE_URL` | Canonical deployed origin used to build email links, such as `https://example.com`. |
+
+For database-backed features, run [`supabase/schema.sql`](supabase/schema.sql) once in the Supabase SQL editor. Without Supabase, the manual calculator remains available and the API returns a clear unavailable response instead of pretending reports or limits were saved.
+
+## Checks
+
+```powershell
+npx vitest run
+npx tsc --noEmit
+npx eslint src
+npm run build
+```
+
+## Decisions
+
+1. The LLM only extracts form fields. Zod validates its response; all costs and recommendations are deterministic TypeScript.
+2. Models and prices live in a separate catalogue so the calculation code does not contain duplicated rates.
+3. Prompt caching applies only to non-batched traffic; the same request cannot receive both savings in the displayed estimate.
+4. Routing uses an explicitly documented 30% assumed traffic split and is compared against full-model alternatives.
+5. Supabase REST is called with `fetch` from server modules, avoiding an extra SDK dependency and keeping the service-role key off the client.
+
+## Deployment
+
+The app is built for Vercel or another Node.js host. Add environment variables in the host's server settings, run the SQL schema, and deploy. The deployed URL and required mobile Lighthouse screenshots still need to be recorded before submission.
+
+## Current status
+
+The manual calculator, editable AI intake, deterministic cost engine, model alternatives, report routes, privacy-separated lead storage, database-backed rate limiting, daily AI budget cap, transactional email route, and dynamic Open Graph image are implemented. External database and email behavior cannot be exercised until credentials are configured. Three genuine customer conversations, a demo recording, deployment checks, and complete submission evidence must be supplied before this is described as submission-ready.
