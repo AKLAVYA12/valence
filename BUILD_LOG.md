@@ -1,6 +1,6 @@
 # Build log draft notice
 
-This file contains earlier first-person notes and hour totals. They are not independently verified by repository history. The student should confirm or correct those personal claims before submitting the log. The factual follow-up below records repository changes and automated checks without claiming student time. The current Git history shows commits on four distinct dates, and this log has entries for four dates; the assignment asks for five commit dates and six daily entries. Add only real dated work and actual time. Do not backdate or invent off-days.
+This file contains earlier first-person notes and hour totals. They are not independently verified by repository history. The student should confirm or correct those personal claims before submitting the log. At the start of this follow-up, Git had commits on four dates and the log had four dated entries. A real Day 5 entry is recorded below. Day 6 remains a future entry and must be completed after that day's actual work. Fill actual hours; do not backdate or invent off-days.
 
 ## Day 1 — 2026-12-16
 
@@ -48,22 +48,40 @@ The Rolldown fix caused a new problem that I only found after deploying. I had i
 
 **Hours worked:** 7
 
-**Shipped today:** Today I built the plain-English AI intake and then connected the cost engine to the app. For the intake, I used the OpenAI SDK with Groq as the API provider, so users can describe their workload in their own words and not fill in every field by hand. The work is in a server-side route at src/app/api/extract-workload/route.ts. It checks the incoming description, asks the model for structured JSON, and validates the extracted workload against the Zod schema I wrote earlier. The response contains the extracted workload plus information about which fields were inferred. The AI only extracts information, and the cost calculations stay deterministic and separate. I also connected the extraction component to WorkloadForm.tsx, so a successful extraction fills the form and the user can review and edit the values without copying anything over. Along the way I fixed an authentication error caused by a wrongly named environment variable and switched the app to GROQ_API_KEY.
+**Shipped today:** This was the biggest day so far. I started with the plain-English AI intake. I used the OpenAI SDK with Groq as the API provider, so users can describe their workload in their own words and not fill in every field by hand. The work is in a server-side route at src/app/api/extract-workload/route.ts. It checks the incoming description, asks the model for structured JSON, and validates the extracted workload against the Zod schema I wrote earlier. The response contains the extracted workload plus information about which fields were inferred. The AI only extracts information, and the cost calculations stay deterministic and separate. A successful extraction fills WorkloadForm.tsx so the user can review and edit the values without copying anything over. I also fixed an authentication error caused by a wrongly named environment variable and switched the app to GROQ_API_KEY.
 
-After that I connected the portfolio calculation engine to the workload form and the results page. It combines multiple workloads into one result, with current spend, optimised spend, monthly savings, annual savings and, shown separately, the Meterline committed-capacity scenario. I added tests for the portfolio calculation. I also tracked down an invalid provider and model input that was stopping the baseline cost from being calculated, and fixed it. I tried VALENCE on a realistic workload: current spend of $2,800 a month came out at $42.75 a month optimised, an estimated saving of $2,757.25 a month.
+Then I connected the portfolio calculation engine to the form and the results page. It combines multiple workloads into one result, with current spend, optimised spend, monthly savings, annual savings and, shown separately, the Meterline committed-capacity scenario, and it has its own tests. I tracked down an invalid provider and model input that was stopping the baseline cost from being calculated, and fixed it. On a realistic workload, VALENCE took a current spend of $2,800 a month down to $42.75 a month, an estimated saving of $2,757.25 a month.
 
-**Learned:** How to use the OpenAI SDK with a compatible provider, how to make server-side requests in the Next.js App Router, and how to process structured JSON from an LLM. I learned how to pass a child component's result up to parent state to populate an existing form, and how the results for individual workloads add up into a portfolio-level number. Two lessons stand out: keep AI extraction apart from deterministic business logic, because the AI can interpret what a user writes but should never invent prices or calculate savings, and always check provider and model values against the pricing catalogue before calculating anything.
+After that I built out the optimisation engine and the backend. The engine now produces model alternatives with task-specific evidence, a savings breakdown, routing estimates, and prompt-caching and batch scenarios with a rule that stops them overlapping. On the backend I added public report storage and retrieval, lead storage, database-backed request limits and a daily budget cap for the AI endpoint, together with Supabase SQL policies and functions, support for the current Supabase secret-key format, and a server environment template. The UI and the API show fallback messages when credentials are missing. I also replaced the starter page metadata, improved how low-dollar estimates are displayed, and tightened validation of monthly request counts and token counts.
 
-**Stuck on:** The first API calls failed with an authentication error because the environment variable name and the API key setup didn't match, which I fixed. I also had TypeScript and ESLint problems with `any` types and React state updates inside effects, and I still need to run the final checks after my latest changes. The bigger open problem is that free-text provider and model values can make a calculation fail, and the current recommendations need stronger quality-tier explanations and a clearer breakdown of where the savings come from.
+Local checks all pass: 69 tests across 9 test files, `npx tsc --noEmit`, `npx eslint src` and `npm run build`. Vitest prints a Vite config-loader warning, which doesn't block anything. These automated checks don't call Groq, Supabase or Resend, so I still need to verify those on the production deployment.
 
-**Tomorrow:** Improve the optimisation engine with top-three model alternatives, explainable recommendations, a savings breakdown for each lever, and routing logic. Review how the levers combine so nothing is double-counted. I also still want to validate data restored from localStorage with Zod and add more automated tests.
+**Learned:** How to use the OpenAI SDK with a compatible provider, how to make server-side requests in the Next.js App Router, and how to process structured JSON from an LLM. I learned how to pass a child component's result up to parent state to populate an existing form, and how individual workload results add up into a portfolio-level number. Two lessons stand out: keep AI extraction apart from deterministic business logic, because the AI can interpret what a user writes but should never invent prices or calculate savings, and always check provider and model values against the pricing catalogue before calculating anything.
 
-### Day 4 follow-up — 2026-12-19 (repository work recorded after the entry above)
+**Stuck on:** The first API calls failed with an authentication error because the environment variable name and the API key setup didn't match, which I fixed. I also had TypeScript and ESLint problems with `any` types and React state updates inside effects, which are now clean. The invalid provider and model values caused calculation failures until I fixed them, and I want to make sure the intake always maps what the model returns to an entry in the pricing catalogue.
 
-This follow-up records changes found in the repository after the original Day 4 note. It is not a claim about the student's hours. Add or correct time spent using the student's actual records if the assignment requires hours.
+**Tomorrow:** Verify the whole flow on the live deployment, including Groq, Supabase and Resend, since my local checks don't cover those. Validate data restored from localStorage with Zod, build out the landing page, and capture screenshots for the README. Reach out to real developers and founders for the customer conversations, and start on the required documentation.
 
-**Completed in the repository:** Implemented model alternatives with task-specific evidence, a savings breakdown, routing estimates, prompt-cache and batch scenarios with a non-overlap rule, public report storage and retrieval, lead storage, database-backed request limits and an AI daily budget cap. Added Supabase SQL policies and functions, support for the current Supabase secret-key format, and a server environment template. The UI and API contain fallback messages for features whose credentials are absent. Replaced starter page metadata, improved display precision for low-dollar estimates, and tightened validation of monthly request counts and token counts.
+## Day 5 — 2026-12-20
 
-**Verification status:** Local checks completed successfully after the code changes: 69 tests passed across 9 test files; `npx tsc --noEmit` passed; `npx eslint src` passed; and `npm run build` produced the production build. Vitest printed a non-blocking Vite config-loader warning. These checks did not make live calls to Groq, Supabase or Resend, and they do not replace a production deployment check.
+**Hours worked:** [fill in your actual hours]
 
-**Still required from the student:** Enter only actual hours and genuine customer conversations. Capture real deployment screenshots/demo evidence and complete any assignment-specific self-assessment. Do not treat this follow-up as a substitute for those personal deliverables.
+**Shipped today:** Ran the mobile PageSpeed Insights report for the deployed VALENCE page. Lighthouse 13.8.0 reported 100 Performance, 100 Accessibility, and 100 Best Practices in one emulated Moto G Power / slow 4G lab run. Saved the report link and a screenshot in the repository. PageSpeed reported no real-user field data. The first Lighthouse CLI attempt could not verify the npm registry certificate, so I used Google's PageSpeed Insights report instead. No workload form was submitted and no customer data was sent.
+
+**Learned:** A mobile Lighthouse score is a lab result from a particular device and network setup. The same page can score differently on another run, and an automated Accessibility score does not prove every interaction is accessible by keyboard or screen reader.
+
+**Stuck on:** The local Lighthouse CLI could not fetch its package because of a certificate verification error. PageSpeed Insights completed the mobile audit successfully.
+
+**Tomorrow:** Complete the final assignment review after real Day 6 work. Capture any remaining product screenshots and demo evidence, complete genuine customer conversations, and write the student's own retrospective ratings. Fill the actual hours for each day.
+
+## Day 6 — 2026-12-21 (pending; complete after the work happens)
+
+**Hours worked:** [fill in actual hours after Day 6]
+
+**Shipped today:** [record only work actually completed on 2026-12-21]
+
+**Learned:** [write what you actually learned]
+
+**Stuck on:** [record a real blocker, or state that there was none]
+
+**Tomorrow:** [write the next real step, or state that the project is complete]

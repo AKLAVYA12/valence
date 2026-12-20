@@ -4,7 +4,21 @@ VALENCE is an LLM cost optimizer for engineers and founders who want to understa
 
 ## Screenshots and demo
 
-The last deployment URL recorded for this project is [https://valence-green.vercel.app](https://valence-green.vercel.app); check that it is reachable when submitting. Three real product screenshots, a demo video link, and mobile Lighthouse results still need to be captured from the live deployment. Do not use mock results as product evidence.
+The last deployment URL recorded for this project is [https://valence-green.vercel.app](https://valence-green.vercel.app); check that it is reachable when submitting. Three product screenshots and a demo video link are still needed. The mobile Lighthouse check is recorded below. Do not use mock results as product evidence.
+
+### Mobile Lighthouse check
+
+PageSpeed Insights ran Lighthouse **13.8.0** against the live URL on **2026-12-20 at 12:54 PM GMT+5:30**, using its emulated Moto G Power and slow 4G settings.
+
+| Category | Score | Assignment target |
+|---|---:|---:|
+| Performance | 100 | 85 |
+| Accessibility | 100 | 90 |
+| Best Practices | 100 | 90 |
+
+[Open the saved PageSpeed report](https://pagespeed.web.dev/analysis/https-valence-green-vercel-app/kqqknygifkqujhakqlc4br?form_factor=mobile). PageSpeed reported no real-user field data. These are scores from one lab run; scores can vary, and the automated Accessibility score does not replace manual checks.
+
+![Mobile Lighthouse scores for the live VALENCE deployment](screenshots/lighthouse-mobile.png)
 
 ## Quick start
 

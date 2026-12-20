@@ -32,6 +32,13 @@ This log summarizes repository changes using the existing Git history and curren
 
 Final local checks for this change set passed: 69 tests across 9 files, `npx tsc --noEmit`, `npx eslint src`, and `npm run build`. Vitest printed a non-blocking Vite config-loader warning. These checks did not contact Groq, Supabase or Resend. A successful local build also does not replace checking the live Vercel deployment.
 
+## 2026-12-20 — Mobile audit evidence
+
+- Ran PageSpeed Insights against the deployed page in mobile mode using Lighthouse 13.8.0.
+- Recorded Performance 100, Accessibility 100, and Best Practices 100. The report says field data is unavailable, so these are lab results from one run.
+- Saved the report reference and score capture in `README.md` and `screenshots/lighthouse-mobile.png`.
+- The npm Lighthouse CLI attempt stopped at registry certificate verification; the PageSpeed report completed successfully.
+
 ## Student-owned records to complete
 
 - Add actual time spent only if the assignment requests it and the time can be supported.
