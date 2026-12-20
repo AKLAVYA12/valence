@@ -4,7 +4,7 @@ This file contains first-person notes and hour totals that the student must conf
 
 ## Day 1 — 2026-12-16
 
-**Hours worked:** 2
+**Hours worked:** 5
 
 **Shipped today:** Set up the whole foundation for VALENCE. After checking my environment (Node 22.19.0, npm 11.6.0, Git configured), I created the project with create-next-app on Next.js 16.5.2, React 19.3.1 and TypeScript 5.9.3, using the App Router, Tailwind, ESLint, Turbopack and strict mode. I ran the dev server and confirmed it works at localhost:3000, removed the unused starter CSS and SVG files, and ran npx tsc --noEmit successfully. For testing I installed Vitest 5.1.2 and Vite 8.4.4, updated @types/node to 22.20.8, created vitest.config.ts and wired up the npm test script. I wrote a first sample test (src/lib/sanity.ts and sanity.test.ts, a simple addition check using describe, it, expect and toBe) to prove the setup works. ESLint passes with npx eslint . after I switched it to 9.x. On the Git side, I initialised the repo, set my username and email, created a public GitHub repository at https://github.com/AKLAVYA12/valence, added it as origin, renamed the branch to main and pushed the first commit.
 
@@ -16,7 +16,7 @@ This file contains first-person notes and hour totals that the student must conf
 
 ## Day 2 — 2026-12-17
 
-**Hours worked:** 3
+**Hours worked:** 6-7
 
 **Shipped today:** I started with the infrastructure I had carried over from yesterday. I set up a GitHub Actions workflow that runs ESLint, the TypeScript type-check and the Vitest tests on every push. The first run failed with a TypeScript error in src/app/layout.tsx, because the LayoutProps<"/"> type wasn't available in CI, so I replaced it with React.ReactNode, pushed again and confirmed that all checks pass on GitHub. Then I connected the repository to Vercel and deployed VALENCE to production successfully, at https://valence-green.vercel.app/
 
@@ -30,7 +30,7 @@ After that I moved on to the main feature work and built the multi-workload inpu
 
 ## Day 3 — 2026-12-18
 
-**Hours worked:** 3
+**Hours worked:** 7-8
 
 **Shipped today:** Today was about making the form trustworthy and making it remember its data. I installed Zod and wrote src/lib/workloadSchema.ts, where a z.object() schema describes one workload and checks all nine fields. A second schema, workloadsSchema, validates the whole array of workloads. I derive the TypeScript Workload type from the schema with z.infer, so the type and the validation rules can't drift apart. In WorkloadForm.tsx I run submitted data through safeParse(), so bad input produces clear error messages and never an exception, and a success message appears when everything is valid.
 
