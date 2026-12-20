@@ -1,6 +1,6 @@
-# Retrospective — student review draft
+# Retrospective — review draft
 
-The first four answers below are drafted from the build log and repository history. Review them for accuracy and rewrite them in your own words before submission. The final self-rating is left for the student to complete.
+The first four answers below are drafted from the build log and repository history. Review them for accuracy and rewrite them in your own words before submission. Scores below are Codex's suggested ratings, based only on the available project evidence. They are not the student's own self-ratings; the student must confirm or change them before submitting as personal reflections.
 
 ## 1. Hardest bug and how I found it
 
@@ -20,12 +20,12 @@ I used Codex to inspect the existing project, explain unfamiliar code, and make 
 
 ## 5. Self-rating
 
-Complete these ratings yourself after reviewing the finished code and the real user conversations. Use a 1–10 score and one specific reason for each; do not submit an AI-selected score.
+The table contains suggested 1–10 scores and reasons based on the code and available records. Review them and change any score or reason that does not match your own view before submission.
 
-| Area | Student rating | One-sentence reason |
+| Area | Codex suggested score | Evidence-based reason |
 |---|---:|---|
-| Discipline | To complete | To complete |
-| Code quality | To complete | To complete |
-| Design sense | To complete | To complete |
-| Problem-solving | To complete | To complete |
-| Product thinking | To complete | To complete |
+| Discipline | 7/10 | The repository records work across five dates and has a Day 5 entry, while the requested plan omits Day 6 and actual hours still need the student's review. |
+| Code quality | 8/10 | The app uses strict TypeScript, input validation, deterministic pricing modules, and automated checks, though the student should verify the external integrations and assumptions personally. |
+| Design sense | 7/10 | The supplied screenshots show a consistent, readable interface and a clear flow, but the screenshots alone do not establish full responsive or accessibility quality. |
+| Problem-solving | 8/10 | The build record describes resolving dependency, deployment, validation, and pricing issues and checking changes with local tools and CI. |
+| Product thinking | 7/10 | The product explains estimates and trade-offs, but there are no recorded customer conversations to validate demand or usability. |

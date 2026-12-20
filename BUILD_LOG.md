@@ -1,6 +1,6 @@
-# Build log draft notice
+# Build log notes
 
-This file contains earlier first-person notes and hour totals. They are not independently verified by repository history. The student should confirm or correct those personal claims before submitting the log. At the start of this follow-up, Git had commits on four dates and the log had four dated entries. A real Day 5 entry is recorded below. Day 6 remains a future entry and must be completed after that day's actual work. Fill actual hours; do not backdate or invent off-days.
+This file contains first-person notes and hour totals that the student must confirm before submission. Git has commits on five dates, 2026-12-16 through 2026-12-20. The student asked to stop at Day 5, so there is no Day 6 entry. The assignment's six-day schedule is therefore not fully met. Fill actual hours; do not backdate or invent off-days.
 
 ## Day 1 — 2026-12-16
 
@@ -66,22 +66,10 @@ Local checks all pass: 69 tests across 9 test files, `npx tsc --noEmit`, `npx es
 
 **Hours worked:** [fill in your actual hours]
 
-**Shipped today:** Ran the mobile PageSpeed Insights report for the deployed VALENCE page. Lighthouse 13.8.0 reported 100 Performance, 100 Accessibility, and 100 Best Practices in one emulated Moto G Power / slow 4G lab run. Saved the report link and a screenshot in the repository. PageSpeed reported no real-user field data. The first Lighthouse CLI attempt could not verify the npm registry certificate, so I used Google's PageSpeed Insights report instead. No workload form was submitted and no customer data was sent.
+**Shipped today:** Ran the mobile PageSpeed Insights report for the deployed VALENCE page. Lighthouse 13.8.0 reported 100 Performance, 100 Accessibility, and 100 Best Practices in one emulated Moto G Power / slow 4G lab run. Saved the report link and a screenshot in the repository. PageSpeed reported no real-user field data. The first Lighthouse CLI attempt could not verify the npm registry certificate, so I used Google's PageSpeed Insights report instead. Added the six supplied product screenshots to `screenshots/` and linked the supplied demo video in the README. No workload form was submitted and no customer data was sent.
 
 **Learned:** A mobile Lighthouse score is a lab result from a particular device and network setup. The same page can score differently on another run, and an automated Accessibility score does not prove every interaction is accessible by keyboard or screen reader.
 
 **Stuck on:** The local Lighthouse CLI could not fetch its package because of a certificate verification error. PageSpeed Insights completed the mobile audit successfully.
 
-**Tomorrow:** Complete the final assignment review after real Day 6 work. Capture any remaining product screenshots and demo evidence, complete genuine customer conversations, and write the student's own retrospective ratings. Fill the actual hours for each day.
-
-## Day 6 — 2026-12-21 (pending; complete after the work happens)
-
-**Hours worked:** [fill in actual hours after Day 6]
-
-**Shipped today:** [record only work actually completed on 2026-12-21]
-
-**Learned:** [write what you actually learned]
-
-**Stuck on:** [record a real blocker, or state that there was none]
-
-**Tomorrow:** [write the next real step, or state that the project is complete]
+**Tomorrow:** No additional workday is planned. The student still needs to fill actual hours, review the personal claims in this log, and decide whether to submit despite the missing Day 6 and customer conversations.

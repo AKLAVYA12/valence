@@ -4,7 +4,19 @@ VALENCE is an LLM cost optimizer for engineers and founders who want to understa
 
 ## Screenshots and demo
 
-The last deployment URL recorded for this project is [https://valence-green.vercel.app](https://valence-green.vercel.app); check that it is reachable when submitting. Three product screenshots and a demo video link are still needed. The mobile Lighthouse check is recorded below. Do not use mock results as product evidence.
+The production URL recorded for this project is [https://valence-green.vercel.app](https://valence-green.vercel.app). The six screenshots below were supplied by the student and show the landing page, intake, workload form, cost summary, model breakdown, and share-report area. [Open the demo video](https://bbkyhrljssxozkjwfloq.supabase.co/storage/v1/object/public/Video/20261220-0752-08.6812959.mp4). Confirm the deployment is reachable when submitting. These images document the product UI; they do not independently prove every external integration works.
+
+![VALENCE landing page](screenshots/01-landing.png)
+
+![AI workload intake](screenshots/02-ai-intake.png)
+
+![Manual workload form](screenshots/03-workload-form.png)
+
+![Cost summary](screenshots/04-cost-summary.png)
+
+![Model alternatives and breakdown](screenshots/05-model-breakdown.png)
+
+![Share report area](screenshots/06-share-report.png)
 
 ### Mobile Lighthouse check
 
@@ -68,8 +80,8 @@ npm run build
 
 ## Deployment
 
-The app is built for Vercel or another Node.js host. Add environment variables in the host's server settings, run the SQL schema, and deploy. The last recorded production URL is [https://valence-green.vercel.app](https://valence-green.vercel.app). Reachability and the required mobile Lighthouse scores still need a fresh submission-time check.
+The app is built for Vercel or another Node.js host. Add environment variables in the host's server settings, run the SQL schema, and deploy. The last recorded production URL is [https://valence-green.vercel.app](https://valence-green.vercel.app). Lighthouse results are recorded above; check reachability again when submitting.
 
 ## Current status
 
-The manual calculator, editable AI intake, deterministic cost engine, model alternatives, report routes, privacy-separated lead storage, database-backed rate limiting, daily AI budget cap, transactional email route, and dynamic Open Graph image are implemented. External database and email behavior cannot be exercised until credentials are configured. Three genuine customer conversations, a demo recording, deployment checks, and complete submission evidence must be supplied before this is described as submission-ready.
+The manual calculator, editable AI intake, deterministic cost engine, model alternatives, report routes, privacy-separated lead storage, database-backed rate limiting, daily AI budget cap, transactional email route, and dynamic Open Graph image are implemented. Six product screenshots and a demo video link are now included. External database and email behavior cannot be fully verified from screenshots. No customer conversations are recorded; `CUSTOMER_CONVERSATIONS.md` is intentionally retained as an uncompleted record. The student requested no Day 6, so the six-day assignment schedule is also incomplete. Fill actual hours and verify personal log statements before submission.

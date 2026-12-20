@@ -43,5 +43,6 @@ Final local checks for this change set passed: 69 tests across 9 files, `npx tsc
 
 - Add actual time spent only if the assignment requests it and the time can be supported.
 - Add genuine customer conversations in `CUSTOMER_CONVERSATIONS.md`; do not invent interview answers.
-- Add real screenshots, a demo recording and any assignment evidence after capturing them.
+- Six product screenshots supplied by the student are stored under `screenshots/`; the README links those files and the supplied demo video.
+- The requested Day 6 was omitted, so the six-day assignment schedule is incomplete.
 - Review the final code and rewrite the learning reflection in the student's own words.
