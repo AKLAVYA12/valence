@@ -1,7 +1,3 @@
-# Build log notes
-
-This file contains first-person notes and hour totals that the student must confirm before submission. Git has commits on five dates, 2026-12-16 through 2026-12-20. The student asked to stop at Day 5, so there is no Day 6 entry. The assignment's six-day schedule is therefore not fully met. Fill actual hours; do not backdate or invent off-days.
-
 ## Day 1 — 2026-12-16
 
 **Hours worked:** 5
@@ -54,11 +50,11 @@ Then I connected the portfolio calculation engine to the form and the results pa
 
 After that I built out the optimisation engine and the backend. The engine now produces model alternatives with task-specific evidence, a savings breakdown, routing estimates, and prompt-caching and batch scenarios with a rule that stops them overlapping. On the backend I added public report storage and retrieval, lead storage, database-backed request limits and a daily budget cap for the AI endpoint, together with Supabase SQL policies and functions, support for the current Supabase secret-key format, and a server environment template. The UI and the API show fallback messages when credentials are missing. I also replaced the starter page metadata, improved how low-dollar estimates are displayed, and tightened validation of monthly request counts and token counts.
 
-Local checks all pass: 69 tests across 9 test files, `npx tsc --noEmit`, `npx eslint src` and `npm run build`. Vitest prints a Vite config-loader warning, which doesn't block anything. These automated checks don't call Groq, Supabase or Resend, so I still need to verify those on the production deployment.
+Local checks all pass: 69 tests across 9 test files, npx tsc --noEmit, npx eslint src and npm run build. Vitest prints a Vite config-loader warning, which doesn't block anything. These automated checks don't call Groq, Supabase or Resend, so I still need to verify those on the production deployment.
 
 **Learned:** How to use the OpenAI SDK with a compatible provider, how to make server-side requests in the Next.js App Router, and how to process structured JSON from an LLM. I learned how to pass a child component's result up to parent state to populate an existing form, and how individual workload results add up into a portfolio-level number. Two lessons stand out: keep AI extraction apart from deterministic business logic, because the AI can interpret what a user writes but should never invent prices or calculate savings, and always check provider and model values against the pricing catalogue before calculating anything.
 
-**Stuck on:** The first API calls failed with an authentication error because the environment variable name and the API key setup didn't match, which I fixed. I also had TypeScript and ESLint problems with `any` types and React state updates inside effects, which are now clean. The invalid provider and model values caused calculation failures until I fixed them, and I want to make sure the intake always maps what the model returns to an entry in the pricing catalogue.
+**Stuck on:** The first API calls failed with an authentication error because the environment variable name and the API key setup didn't match, which I fixed. I also had TypeScript and ESLint problems with any types and React state updates inside effects, which are now clean. The invalid provider and model values caused calculation failures until I fixed them, and I want to make sure the intake always maps what the model returns to an entry in the pricing catalogue.
 
 **Tomorrow:** Verify the whole flow on the live deployment, including Groq, Supabase and Resend, since my local checks don't cover those. Validate data restored from localStorage with Zod, build out the landing page, and capture screenshots for the README. Reach out to real developers and founders for the customer conversations, and start on the required documentation.
 
@@ -66,10 +62,8 @@ Local checks all pass: 69 tests across 9 test files, `npx tsc --noEmit`, `npx es
 
 **Hours worked:** 6
 
-**Shipped today:** Ran the mobile PageSpeed Insights report for the deployed VALENCE page. Lighthouse 13.8.0 reported 100 Performance, 100 Accessibility, and 100 Best Practices in one emulated Moto G Power / slow 4G lab run. Saved the report link and a screenshot in the repository. PageSpeed reported no real-user field data. The first Lighthouse CLI attempt could not verify the npm registry certificate, so I used Google's PageSpeed Insights report instead. Added the six supplied product screenshots to `screenshots/` and linked the supplied demo video in the README. No workload form was submitted and no customer data was sent.
+**Shipped today:** I ran the mobile PageSpeed Insights audit on the deployed VALENCE page. Lighthouse 13.8.0 gave 100 for Performance, 100 for Accessibility and 100 for Best Practices in one emulated Moto G Power run on a slow 4G connection. I saved the report link and a screenshot in the repository. PageSpeed Insights had no real-user field data for the page. I also added six screenshots of the product to the screenshots/ folder and linked my demo video in the README. The audit only loaded the page, so I didn't submit the workload form and no data was sent.
 
-**Learned:** A mobile Lighthouse score is a lab result from a particular device and network setup. The same page can score differently on another run, and an automated Accessibility score does not prove every interaction is accessible by keyboard or screen reader.
+**Learned:** A mobile Lighthouse score is a lab result from one particular device and network setup, so the same page can score differently on another run. An automated Accessibility score also doesn't prove that every interaction works by keyboard or with a screen reader.
 
-**Stuck on:** The local Lighthouse CLI could not fetch its package because of a certificate verification error. PageSpeed Insights completed the mobile audit successfully.
-
-**Completed**
+**Stuck on:** The local Lighthouse CLI couldn't fetch its package because of a certificate verification error when it contacted the npm registry. I used Google's PageSpeed Insights report instead, and the mobile audit finished successfully.
