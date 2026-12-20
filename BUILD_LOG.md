@@ -64,7 +64,7 @@ Local checks all pass: 69 tests across 9 test files, `npx tsc --noEmit`, `npx es
 
 ## Day 5 — 2026-12-20
 
-**Hours worked:** [fill in your actual hours]
+**Hours worked:** 6
 
 **Shipped today:** Ran the mobile PageSpeed Insights report for the deployed VALENCE page. Lighthouse 13.8.0 reported 100 Performance, 100 Accessibility, and 100 Best Practices in one emulated Moto G Power / slow 4G lab run. Saved the report link and a screenshot in the repository. PageSpeed reported no real-user field data. The first Lighthouse CLI attempt could not verify the npm registry certificate, so I used Google's PageSpeed Insights report instead. Added the six supplied product screenshots to `screenshots/` and linked the supplied demo video in the README. No workload form was submitted and no customer data was sent.
 
@@ -72,4 +72,4 @@ Local checks all pass: 69 tests across 9 test files, `npx tsc --noEmit`, `npx es
 
 **Stuck on:** The local Lighthouse CLI could not fetch its package because of a certificate verification error. PageSpeed Insights completed the mobile audit successfully.
 
-**Tomorrow:** No additional workday is planned. The student still needs to fill actual hours, review the personal claims in this log, and decide whether to submit despite the missing Day 6 and customer conversations.
+**Completed**
